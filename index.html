@@ -1,0 +1,3982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>萌宠课堂 · 班级宠物管控系统</title>
+  <style>
+/* ===== 萌宠课堂 · 班级宠物管控系统 样式 ===== */
+:root {
+  --bg: #f6f7f2;
+  --surface: #ffffff;
+  --surface-2: #fbfbf7;
+  --ink: #2f3629;
+  --ink-soft: #6b7263;
+  --line: #e7e9df;
+  --brand: #5dad7f;
+  --brand-soft: #e6f3ea;
+  --brand-ink: #2f7a52;
+  --accent: #f0a04b;
+  --accent-soft: #fdeede;
+  --warn: #e0795b;
+  --warn-soft: #fbe6df;
+  --info: #5b8fd6;
+  --info-soft: #e6eefb;
+  --radius: 16px;
+  --shadow: 0 6px 22px rgba(58, 78, 50, 0.08);
+  --shadow-sm: 0 2px 8px rgba(58, 78, 50, 0.06);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+button { font-family: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.app { display: flex; min-height: 100vh; }
+
+/* ===== 侧边栏 ===== */
+.sidebar {
+  width: 232px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 6px 8px 18px; }
+.brand-logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: var(--brand-soft); display: grid; place-items: center; font-size: 22px;
+}
+.brand-text strong { display: block; font-size: 16px; }
+.brand-text small { color: var(--ink-soft); }
+
+.nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 11px 13px; border: none; background: transparent;
+  border-radius: 12px; color: var(--ink-soft); font-size: 14px; text-align: left;
+  transition: .15s;
+}
+.nav-item span { font-size: 17px; }
+.nav-item:hover { background: var(--surface-2); color: var(--ink); }
+.nav-item.active { background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
+
+.sidebar-foot { padding-top: 12px; border-top: 1px solid var(--line); }
+.teacher-chip {
+  background: var(--accent-soft); color: #9a5a1c;
+  padding: 8px 12px; border-radius: 10px; font-size: 13px; text-align: center;
+}
+
+/* ===== 主区 ===== */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 28px; gap: 16px; flex-wrap: wrap;
+}
+.topbar-title h1 { margin: 0; font-size: 22px; }
+.topbar-title p { margin: 4px 0 0; color: var(--ink-soft); }
+.topbar-actions { display: flex; gap: 10px; }
+
+.content { padding: 0 28px 40px; }
+
+/* ===== 按钮 ===== */
+.btn {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  padding: 9px 15px; border-radius: 10px; font-size: 13px; transition: .15s;
+}
+.btn:hover { box-shadow: var(--shadow-sm); }
+.btn-ghost { background: var(--surface-2); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-ink); }
+.btn-danger { background: #fff; border-color: var(--warn); color: var(--warn); }
+.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ===== 卡片 / 网格 ===== */
+.grid { display: grid; gap: 16px; }
+.stats { grid-template-columns: repeat(4, 1fr); }
+.cards-2 { grid-template-columns: repeat(2, 1fr); }
+.cards-3 { grid-template-columns: repeat(3, 1fr); }
+.cards-auto { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm);
+}
+.card h3 { margin: 0 0 12px; font-size: 15px; }
+.stat-card { display: flex; align-items: center; gap: 14px; }
+.stat-ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
+.stat-val { font-size: 24px; font-weight: 700; }
+.stat-lbl { color: var(--ink-soft); font-size: 13px; }
+
+.section-title { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 12px; }
+.section-title h2 { font-size: 17px; margin: 0; }
+
+/* ===== 宠物 / 学生 卡 ===== */
+.pet-card { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.pet-avatar { font-size: 46px; text-align: center; }
+.pet-name { font-size: 16px; font-weight: 700; text-align: center; }
+.pet-meta { color: var(--ink-soft); font-size: 12px; text-align: center; }
+.tag {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; background: var(--brand-soft); color: var(--brand-ink);
+}
+.tag-warn { background: var(--warn-soft); color: var(--warn); }
+.tag-info { background: var(--info-soft); color: var(--info); }
+.tag-accent { background: var(--accent-soft); color: #9a5a1c; }
+.row-actions { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+
+.student-card { text-align: center; }
+.student-avatar { font-size: 38px; }
+.points-badge {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px;
+  background: var(--accent-soft); color: #9a5a1c; padding: 3px 10px; border-radius: 999px;
+  font-weight: 700; font-size: 13px;
+}
+
+/* ===== 表格 ===== */
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.table th { color: var(--ink-soft); font-weight: 600; background: var(--surface-2); }
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: var(--surface-2); }
+
+/* ===== 列表 ===== */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.list-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  background: var(--surface-2); border-radius: 12px; border: 1px solid var(--line);
+}
+.list-item .li-main { flex: 1; min-width: 0; }
+.list-item .li-title { font-weight: 600; }
+.list-item .li-sub { color: var(--ink-soft); font-size: 12px; }
+.empty { text-align: center; color: var(--ink-soft); padding: 40px 0; }
+
+/* ===== 表单 ===== */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--ink-soft); }
+.input, .select, .textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+  font-size: 14px; background: #fff; color: var(--ink);
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--brand); }
+.textarea { resize: vertical; min-height: 70px; }
+.field-row { display: flex; gap: 12px; }
+.field-row .field { flex: 1; }
+
+/* ===== 弹窗 ===== */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(40, 50, 35, .35);
+  display: grid; place-items: center; z-index: 50; padding: 20px;
+}
+.modal {
+  background: #fff; border-radius: 18px; width: 100%; max-width: 520px;
+  max-height: 88vh; overflow: auto; box-shadow: var(--shadow);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.modal-head h3 { margin: 0; font-size: 17px; }
+.modal-close { border: none; background: transparent; font-size: 18px; color: var(--ink-soft); }
+.modal-body { padding: 20px; }
+.modal-foot { padding: 14px 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ===== 轻提示 ===== */
+.toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 10px;
+  font-size: 13px; z-index: 60; box-shadow: var(--shadow);
+}
+
+/* ===== 时间线 / 进度 ===== */
+.timeline { position: relative; padding-left: 18px; }
+.timeline::before { content: ""; position: absolute; left: 5px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
+.tl-item { position: relative; padding: 6px 0 12px; }
+.tl-item::before { content: ""; position: absolute; left: -16px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }
+.tl-item.warn::before { background: var(--warn); }
+
+.pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+.pill-done { background: var(--brand-soft); color: var(--brand-ink); }
+.pill-todo { background: var(--warn-soft); color: var(--warn); }
+
+/* ===== 响应式 ===== */
+@media (max-width: 980px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .cards-3 { grid-template-columns: 1fr; }
+  .cards-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .sidebar { position: fixed; z-index: 40; transform: translateX(-100%); transition: .2s; }
+  .sidebar.open { transform: none; }
+  .content, .topbar { padding-left: 16px; padding-right: 16px; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .menu-toggle { display: inline-grid !important; }
+}
+.menu-toggle { display: none; }
+
+/* ===== 班级切换器 ===== */
+#classSwitch { max-width: 150px; }
+
+/* ===== 二维码网格 ===== */
+.qr-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.qr-card { text-align: center; align-items: center; }
+.qr-card img, .qr-card canvas { width: 168px; height: 168px; border-radius: 10px; background: #fff; border: 1px solid var(--line); image-rendering: pixelated; }
+.qr-holder { display: grid; place-items: center; min-height: 168px; }
+.qr-code-url { font-size: 11px; color: var(--ink-soft); word-break: break-all; margin-top: 6px; }
+
+/* ===== 学生自助打卡页 ===== */
+.student-mode .sidebar, .student-mode .topbar-actions { display: none; }
+.student-hero { text-align: center; padding: 14px 0 6px; }
+.student-hero .big { font-size: 40px; }
+.student-pets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 12px; margin: 14px 0; }
+.stu-pick { border: 2px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; background: var(--surface); cursor: pointer; transition: .15s; }
+.stu-pick.sel { border-color: var(--brand); background: var(--brand-soft); }
+.stu-pick .e { font-size: 34px; }
+.type-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.type-chip { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.type-chip.sel { background: var(--brand); color: #fff; border-color: var(--brand); }
+.thanks { text-align: center; padding: 30px 0; }
+.thanks .big { font-size: 56px; }
+
+/* ===== 周报 ===== */
+.report-wrap { max-width: 720px; margin: 0 auto; }
+.report-card { background: linear-gradient(160deg, #eef7f1, #ffffff); }
+.report-stat-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.report-stat { flex: 1; min-width: 120px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
+.report-stat .v { font-size: 22px; font-weight: 700; }
+.bar-track { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar { height: 10px; border-radius: 999px; background: var(--brand); }
+
+/* ===== 培训版学员扩展 ===== */
+.tag-ok { background: var(--brand-soft); color: var(--brand-ink); }
+.tag-gray { background: #eef0f3; color: #6b7280; }
+.lead-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.btn-ok { background: var(--brand); color: var(--brand-ink); }
+.btn-ok:hover { filter: brightness(0.97); }
+.funnel-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.stu-lessons { font-size: 13px; color: var(--ink-soft); margin: 2px 0 4px; }
+.stu-lessons.warn { color: var(--warn); font-weight: 600; }
+
+/* ===== 机构版：登录 / 校区 / 角色 / 家长分享 ===== */
+.login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, var(--brand-soft), #fff 60%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+.login-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+.login-card .input { width: 100%; }
+.role-badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; white-space: nowrap; }
+.grid.cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 640px){ .grid.cards-3 { grid-template-columns: 1fr; } }
+.student-mode .sidebar, .student-mode .topbar { display: none; }
+.student-mode .main { padding-top: 0; }
+.student-hero { text-align: center; padding: 18px; border-radius: 14px; }
+.student-hero .big { font-size: 54px; }
+.student-pets { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0; }
+.stu-pick { width: 92px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; text-align: center; cursor: pointer; background: #fff; }
+.stu-pick.sel { border-color: var(--brand); background: var(--brand-soft); }
+.stu-pick .e { font-size: 30px; }
+.type-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.type-chip { padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; background: #fff; font-size: 14px; }
+.type-chip.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
+.thanks { text-align: center; padding: 40px 0; }
+.thanks .big { font-size: 64px; }
+.report-wrap { max-width: 760px; margin: 0 auto; }
+
+  </style>
+</head>
+<body>
+<div class="login-screen" id="loginScreen" hidden>
+  <div class="login-card">
+    <div class="brand-logo" style="font-size:42px;text-align:center">🐾</div>
+    <h1 style="text-align:center;margin:4px 0">萌宠课堂 · 机构版</h1>
+    <p class="pet-meta" style="text-align:center;margin-bottom:14px">多校区 · 多角色 · 家长分享</p>
+    <div class="field"><label>机构服务器地址</label><input class="input" id="loginServer" placeholder="http://192.168.1.10:8743" value="http://127.0.0.1:8743"></div>
+    <div class="field"><label>用户名</label><input class="input" id="loginUser" placeholder="校长账号"></div>
+    <div class="field"><label>密码</label><input class="input" type="password" id="loginPwd" placeholder="密码"></div>
+    <button class="btn btn-primary btn-block" id="btnLogin">登录</button>
+    <button class="btn btn-ghost btn-block" id="btnSignup" style="margin-top:8px">＋ 注册新机构</button>
+    <button class="btn btn-ghost btn-block" id="btnOffline" style="margin-top:8px">📱 离线使用（本地数据）</button>
+    <p class="pet-meta" style="text-align:center;margin-top:10px">首次使用点「注册新机构」创建校长账号与默认校区。</p>
+  </div>
+</div>
+<div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">🐾</div>
+        <div class="brand-text">
+          <strong>萌宠课堂</strong>
+          <small id="classNameLabel">三年二班</small>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard"><span>📊</span>仪表盘</button>
+        <button class="nav-item" data-view="pets"><span>🐰</span>宠物档案</button>
+        <button class="nav-item" data-view="students"><span>🧒</span>学生管理</button>
+        <button class="nav-item" data-view="leads"><span>🎯</span>招生线索</button>
+        <button class="nav-item" data-view="duty"><span>📅</span>值日轮值</button>
+        <button class="nav-item" data-view="checkin"><span>✅</span>护理打卡</button>
+        <button class="nav-item" data-view="qr"><span>🔳</span>学生二维码</button>
+        <button class="nav-item" data-view="shop"><span>🎁</span>积分商城</button>
+        <button class="nav-item" data-view="health"><span>🏥</span>健康管理</button>
+        <button class="nav-item" data-view="report"><span>📈</span>本周周报</button>
+        <button class="nav-item" data-view="settings"><span>⚙️</span>系统设置</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="teacher-chip" id="teacherChip">👩‍🏫 老师</div>
+        <button class="btn btn-sm btn-ghost btn-block" id="menuToggle" style="margin-top:8px">☰ 展开/收起</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="viewTitle">仪表盘</h1>
+          <p id="viewSub">今天也要照顾好小家伙们呀～</p>
+        </div>
+        <div class="topbar-actions">
+          <select class="select" id="campusSwitch" style="width:auto" title="选择校区"></select>
+          <select class="select" id="classSwitch" style="width:auto"></select>
+          <span class="role-badge" id="roleBadge"></span>
+          <button class="btn btn-ghost" id="btnExport">⬇️ 导出</button>
+          <button class="btn btn-ghost" id="btnImport">⬆️ 导入</button>
+          <input type="file" id="fileImport" accept="application/json" hidden />
+        </div>
+      </header>
+
+      <section class="content" id="content"><!-- 视图动态渲染 --></section>
+    </main>
+  </div>
+
+  <div class="modal-mask" id="modalMask" hidden>
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">标题</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <!-- 二维码算法（qrcode-generator, MIT, Kazuhiko Arase）内联，离线可用 -->
+  
+  
+  
+  
+  <script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+<script>
+/* =======================================================================
+   萌宠课堂 · 班级宠物管控系统  v2
+   纯前端 + localStorage + 可选 Node 云端同步
+   模块：多班级 / 学生扫码自助打卡 / 周报导出 / 云端同步
+   ======================================================================= */
+(() => {
+  "use strict";
+
+  const KEY = "petclass_v2";
+  const PET_EMOJI = ["🐰","🐹","🐠","🐢","🐦","🐱","🐶","🦎","🐇","🐤","🦄","🐌"];
+  const DUTY_TYPES = ["喂食","清洁","陪伴"];
+  const WEEK_CN = ["周一","周二","周三","周四","周五","周六","周日"];
+
+  /* ---------- 工具 ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const parseD = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const mondayOf = (d) => { const x = new Date(d); const day = (x.getDay() + 6) % 7; return addDays(x, -day); };
+
+  /* ---------- 数据 ---------- */
+  let DB = load();
+  const C = () => DB.classes[DB.current];
+  const findPet = (id) => C().pets.find((p) => p.id === id);
+  const findStudent = (id) => C().students.find((s) => s.id === id);
+  const remainLessons = (s) => Math.max(0, (Number(s.pkgTotal) || 0) - (Number(s.usedTotal) || 0));
+  const expireSoon = (s) => { if (!s.expireDate) return false; const ms = parseD(s.expireDate) - parseD(fmt(today())); return !isNaN(ms) && ms / 86400000 <= 7; };
+  const needRenew = (s) => s.type === "正式" && (remainLessons(s) <= 3 || expireSoon(s));
+
+  function emptyClass(name, teacher) {
+    return { id: uid(), name: name || "我的班级", teacher: { name: teacher || "老师" }, pin: "", campusId: "default",
+      pets: [], students: [], duties: [], checkins: [], rewards: [], redemptions: [], notices: [], leads: [] };
+  }
+  function seedClass() {
+    const cl = emptyClass("三年二班", "王老师");
+    cl.pets = [
+      { id: uid(), name: "小雪", species: "兔子", emoji: "🐰", gender: "母", birthday: "2025-03-12", arrival: "2025-09-01", note: "最爱啃胡萝卜，胆子小。",
+        health: { weight: 1.8, lastCheck: "2026-07-20", nextCheck: "2026-08-20", vaccines: [{ name: "兔瘟疫苗", date: "2026-07-20" }], weights: [{ date: "2026-07-20", value: 1.8 }] } },
+      { id: uid(), name: "豆豆", species: "仓鼠", emoji: "🐹", gender: "公", birthday: "2025-11-02", arrival: "2026-02-10", note: "夜里最活泼，跑轮小能手。",
+        health: { weight: 0.12, lastCheck: "2026-08-01", nextCheck: "2026-08-25", vaccines: [], weights: [{ date: "2026-08-01", value: 0.12 }] } },
+      { id: uid(), name: "泡泡", species: "金鱼", emoji: "🐠", gender: "未知", birthday: "2026-01-15", arrival: "2026-03-01", note: "换水要小心温差。",
+        health: { weight: null, lastCheck: "2026-08-05", nextCheck: "2026-08-19", vaccines: [], weights: [] } },
+      { id: uid(), name: "绿绿", species: "乌龟", emoji: "🐢", gender: "公", birthday: "2024-06-01", arrival: "2025-05-01", note: "晒太阳专业户。",
+        health: { weight: 0.6, lastCheck: "2026-06-30", nextCheck: "2026-08-30", vaccines: [], weights: [{ date: "2026-06-30", value: 0.6 }] } },
+    ];
+    cl.students = [
+      { id: uid(), name: "李明", group: "一组", points: 12, emoji: "🧒", parentName: "李建国", parentPhone: "138****0011", channel: "转介绍", type: "正式", pkgTotal: 48, usedTotal: 36, enrollDate: "2026-03-01", expireDate: "2026-09-01", consumeLog: [] },
+      { id: uid(), name: "王芳", group: "一组", points: 20, emoji: "👧", parentName: "王梅", parentPhone: "139****0022", channel: "地推", type: "正式", pkgTotal: 96, usedTotal: 70, enrollDate: "2026-02-10", expireDate: "2026-10-10", consumeLog: [] },
+      { id: uid(), name: "张伟", group: "二组", points: 8, emoji: "👦", parentName: "张涛", parentPhone: "137****0033", channel: "线上", type: "正式", pkgTotal: 24, usedTotal: 22, enrollDate: "2026-05-01", expireDate: "2026-08-20", consumeLog: [] },
+      { id: uid(), name: "陈静", group: "二组", points: 30, emoji: "🧑", parentName: "陈丽", parentPhone: "136****0044", channel: "到校", type: "正式", pkgTotal: 48, usedTotal: 30, enrollDate: "2026-04-15", expireDate: "2026-09-15", consumeLog: [] },
+      { id: uid(), name: "刘洋", group: "三组", points: 15, emoji: "🧒", parentName: "刘强", parentPhone: "135****0055", channel: "转介绍", type: "试听", pkgTotal: 1, usedTotal: 1, enrollDate: "2026-08-12", expireDate: "", consumeLog: [] },
+      { id: uid(), name: "赵磊", group: "三组", points: 5, emoji: "👦", parentName: "赵敏", parentPhone: "134****0066", channel: "地推", type: "正式", pkgTotal: 24, usedTotal: 24, enrollDate: "2026-06-01", expireDate: "2026-08-18", consumeLog: [] },
+      { id: uid(), name: "孙莉", group: "四组", points: 22, emoji: "👧", parentName: "孙颖", parentPhone: "133****0077", channel: "线上", type: "正式", pkgTotal: 96, usedTotal: 50, enrollDate: "2026-01-20", expireDate: "2026-12-20", consumeLog: [] },
+      { id: uid(), name: "周强", group: "四组", points: 18, emoji: "🧑", parentName: "周斌", parentPhone: "132****0088", channel: "到校", type: "试听", pkgTotal: 2, usedTotal: 1, enrollDate: "2026-08-13", expireDate: "", consumeLog: [] },
+    ];
+    const ws = mondayOf(today());
+    for (let di = 0; di < 7; di++) for (let pi = 0; pi < cl.pets.length; pi++) {
+      cl.duties.push({ id: uid(), petId: cl.pets[pi].id, type: DUTY_TYPES[(pi + di) % 3],
+        studentId: cl.students[(pi + di) % cl.students.length].id, date: fmt(addDays(ws, di)), done: false, awarded: false });
+    }
+    cl.checkins = [
+      { id: uid(), studentId: cl.students[2].id, petId: cl.pets[0].id, type: "喂食", date: fmt(addDays(today(), -1)), note: "加了萝卜和清水。" },
+      { id: uid(), studentId: cl.students[3].id, petId: cl.pets[1].id, type: "清洁", date: fmt(addDays(today(), -1)), note: "换了垫料。" },
+    ];
+    cl.rewards = [
+      { id: uid(), name: "小贴纸", cost: 5 },
+      { id: uid(), name: "优先选座位", cost: 15 },
+      { id: uid(), name: "免一次值日", cost: 30 },
+      { id: uid(), name: "首席饲养员勋章", cost: 50 },
+    ];
+    cl.leads = [
+      { id: uid(), name: "王小明", parentName: "王大锤", parentPhone: "138****1010", channel: "地推", status: "待跟进", trialDate: "", referrerName: "",
+        followups: [{ date: fmt(addDays(today(), -2)), note: "校门口地推留资，待回访。" }], createdAt: fmt(addDays(today(), -2)), rewardGiven: false },
+      { id: uid(), name: "李小华", parentName: "李娜", parentPhone: "139****2020", channel: "转介绍", status: "已试听", trialDate: fmt(addDays(today(), 1)), referrerName: "陈静",
+        followups: [{ date: fmt(addDays(today(), -1)), note: "陈静妈妈推荐，已约明日试听。" }], createdAt: fmt(addDays(today(), -1)), rewardGiven: false },
+      { id: uid(), name: "张小红", parentName: "张敏", parentPhone: "137****3030", channel: "线上", status: "已报名", trialDate: fmt(addDays(today(), -5)), referrerName: "",
+        followups: [{ date: fmt(addDays(today(), -5)), note: "线上咨询，已报名 24 课时。" }], createdAt: fmt(addDays(today(), -6)), rewardGiven: true },
+      { id: uid(), name: "赵小刚", parentName: "赵勇", parentPhone: "136****4040", channel: "到校", status: "已流失", trialDate: "", referrerName: "",
+        followups: [{ date: fmt(addDays(today(), -3)), note: "到店咨询后未成交，价格敏感。" }], createdAt: fmt(addDays(today(), -4)), rewardGiven: false },
+    ];
+    cl.notices = [{ id: uid(), title: "欢迎使用萌宠课堂", body: "在这里管理班级宠物的照顾与学生的成长记录。", date: fmt(today()) }];
+    return cl;
+  }
+  function buildSeedDB() {
+    const cl = seedClass();
+    return { version: 3, classes: { [cl.id]: cl }, order: [cl.id], current: cl.id,
+      campuses: { default: { id: "default", name: "默认校区" } },
+      auth: { server: "", token: "", user: "", role: "", campusIds: [], campuses: [] },
+      sync: { url: "", token: "", pwd: "", auto: false }, lastSync: "" };
+  }
+  function normalizeDB(db) {
+    db.campuses = db.campuses && Object.keys(db.campuses).length ? db.campuses : { default: { id: "default", name: "默认校区" } };
+    db.auth = db.auth || { server: "", token: "", user: "", role: "", campusIds: [], campuses: [] };
+    Object.values(db.classes || {}).forEach((cl) => {
+      cl.campusId = cl.campusId || "default";
+      cl.leads = Array.isArray(cl.leads) ? cl.leads : [];
+      (cl.students || []).forEach((s) => { s.consumeLog = s.consumeLog || []; });
+    });
+    return db;
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const db = JSON.parse(raw);
+        if (db && db.classes) return normalizeDB(db);
+        if (db && db.pets) { // 旧版单班级数据迁移
+          const cl = emptyClass(db.teacher?.className || "我的班级", db.teacher?.name || "老师");
+          Object.assign(cl, { pets: db.pets, students: db.students, duties: db.duties || [],
+            checkins: db.checkins || [], rewards: db.rewards || [], redemptions: db.redemptions || [], notices: db.notices || [] });
+          return normalizeDB({ version: 3, classes: { [cl.id]: cl }, order: [cl.id], current: cl.id,
+            campuses: { default: { id: "default", name: "默认校区" } },
+            auth: { server: "", token: "", user: "", role: "", campusIds: [], campuses: [] },
+            sync: { url: "", token: "", pwd: "", auto: false }, lastSync: "" });
+        }
+      }
+    } catch (e) { console.warn("读取失败", e); }
+    return buildSeedDB();
+  }
+
+  let syncTimer;
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify(DB));
+    if (DB.sync.auto && DB.sync.url && DB.sync.token) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => pushDb(false), 900);
+    }
+    // 机构服务器：登录后改动自动推送当前班级
+    const a = DB.auth;
+    if (a && a.token && a.server && C() && C().campusId) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => pushClass(false), 800);
+    }
+  }
+
+  /* ---------- 机构服务器（账号 / 多校区 / 角色权限 / 家长分享） ---------- */
+  const ROLE_CN = { owner: "校长", manager: "教务", teacher: "老师", assistant: "助教", reception: "前台" };
+  // 权限门控：离线(无 role) 默认全开，兼容旧版纯本地用法
+  function can(action) {
+    const role = (DB.auth && DB.auth.role) || "";
+    if (!role) return true;
+    if (["createCampus", "deleteCampus", "deleteClass", "deleteUser", "resetServer"].includes(action)) return role === "owner";
+    if (["editClassInfo", "manageTeachers"].includes(action)) return role === "owner" || role === "manager";
+    return true;
+  }
+  async function apiJSON(method, url, body) {
+    const opt = { method, headers: { "Content-Type": "application/json" } };
+    if (DB.auth.token) opt.headers.Authorization = "Bearer " + DB.auth.token;
+    if (body) opt.body = JSON.stringify(body);
+    const r = await fetch(url, opt);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+    return j;
+  }
+  async function login(user, pwd, server) {
+    const j = await apiJSON("POST", normUrl(server) + "/api/login", { user, pwd });
+    DB.auth = { server: normUrl(server), token: j.token, user: j.user, role: j.role, campusIds: j.campusIds || [], campuses: j.campuses || [] };
+    save(); await pullAllClasses();
+  }
+  async function signup(user, pwd, org, server) {
+    const j = await apiJSON("POST", normUrl(server) + "/api/signup", { user, pwd, org });
+    DB.auth = { server: normUrl(server), token: j.token, user: j.user, role: j.role, campusIds: j.campusIds || [], campuses: j.campuses || [] };
+    save(); await pullAllClasses();
+  }
+  async function pullAllClasses() {
+    const j = await apiJSON("GET", normUrl(DB.auth.server) + "/api/classes");
+    for (const meta of j.classes) {
+      const d = await apiJSON("GET", normUrl(DB.auth.server) + "/api/class/" + encodeURIComponent(meta.id));
+      DB.classes[meta.id] = d.class;
+      if (!DB.order.includes(meta.id)) DB.order.push(meta.id);
+    }
+    DB.campuses = {}; (DB.auth.campuses || []).forEach((c) => (DB.campuses[c.id] = { id: c.id, name: c.name }));
+    if (!DB.classes[DB.current]) DB.current = j.classes[0]?.id || DB.order[0];
+    save();
+  }
+  async function pushClass(notify) {
+    const a = DB.auth, cl = C(); if (!a || !a.token || !a.server || !cl) return;
+    try {
+      await apiJSON("PUT", normUrl(a.server) + "/api/class/" + encodeURIComponent(cl.id), { class: cl });
+      if (notify) toast("已同步到机构服务器 ☁️");
+    } catch (e) { if (notify) toast("同步失败：" + e.message); }
+  }
+  async function pullClass(notify) {
+    const a = DB.auth, cl = C(); if (!a || !a.token || !a.server || !cl) return;
+    try {
+      const d = await apiJSON("GET", normUrl(a.server) + "/api/class/" + encodeURIComponent(cl.id));
+      DB.classes[cl.id] = d.class; save();
+      if (notify) toast("已从服务器更新 ☁️"); renderView("dashboard");
+    } catch (e) { if (notify) toast("更新失败：" + e.message); }
+  }
+  async function shareStudent(studentId) {
+    const a = DB.auth; if (!a.token) return toast("请先登录机构服务器后再分享");
+    try {
+      const j = await apiJSON("POST", normUrl(a.server) + "/api/share", { classId: C().id, studentId });
+      const url = location.href.split("?")[0] + "?share=" + j.shareToken;
+      const canvas = makeQRCanvas(url, 180);
+      const qr = canvas ? canvas.outerHTML : "";
+      openModal("👨‍👩‍👧 家长分享链接", `
+        <p class="pet-meta">把下面链接或二维码发给家长，家长打开即可看到孩子的陪伴成长与课时情况（只读，安全）。</p>
+        <div style="text-align:center">${qr || ""}</div>
+        <div class="field"><label>分享链接</label><input class="input" id="shareUrl" value="${esc(url)}" readonly></div>
+      `, `<button class="btn btn-ghost" onclick="window.__close()">关闭</button><button class="btn btn-primary" id="copyShare">📋 复制链接</button>`);
+      const cv = $("#modalBody").querySelector("canvas"); if (cv) cv.style.maxWidth = "100%";
+      $("#copyShare").onclick = () => navigator.clipboard?.writeText(url).then(() => toast("已复制"), () => toast("复制失败"));
+    } catch (e) { toast("生成分享失败：" + e.message); }
+  }
+  async function renderParentView(shareToken) {
+    const c = $("#content");
+    try {
+      const j = await fetch(location.origin + "/api/share/" + encodeURIComponent(shareToken)).then((r) => r.json());
+      if (!j || !j.student) throw new Error(j.error || "无效链接");
+      const st = j.student;
+      c.innerHTML = `
+        <div class="report-wrap">
+          <div class="student-hero" style="background:linear-gradient(135deg,var(--brand-soft),#fff)">
+            <div class="big">${st.emoji}</div><h2 style="margin:6px 0">${esc(st.name)} 的成长档案</h2>
+            <p class="pet-meta">${esc(j.className)} · 家长您好 👋</p></div>
+          <div class="grid cards-3">
+            <div class="report-stat"><div class="v">${st.points}</div><div class="k">⭐ 成长积分</div></div>
+            <div class="report-stat"><div class="v">${st.remain}</div><div class="k">📚 剩余课时</div></div>
+            <div class="report-stat"><div class="v">${st.type}</div><div class="k">身份</div></div>
+          </div>
+          ${st.expireDate ? `<p class="pet-meta" style="text-align:center">课时有效期至 ${esc(st.expireDate)}</p>` : ""}
+          <div class="card"><h3>🐾 最近陪伴记录</h3>
+            ${st.recentCheckins.length ? `<table class="table"><thead><tr><th>日期</th><th>任务</th><th>备注</th></tr></thead><tbody>
+              ${st.recentCheckins.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.type)}</td><td>${esc(r.note || "")}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">还没有打卡记录</div>`}
+          </div>
+          <div class="card"><h3>🐾 照顾过的宠物</h3>
+            ${Object.keys(st.petCare).length ? Object.entries(st.petCare).map(([n, cN]) => `<span class="tag tag-ok" style="margin:3px">${esc(n)} ×${cN}</span>`).join("") : `<div class="empty">暂无</div>`}
+          </div>
+          <p class="pet-meta" style="text-align:center">萌宠课堂 · 用陪伴见证成长</p>
+        </div>`;
+    } catch (e) {
+      c.innerHTML = `<div class="empty">分享链接无效或已失效：${esc(e.message)}</div>`;
+    }
+  }
+
+  /* ---------- 弹窗 / 提示 ---------- */
+  const mask = $("#modalMask"), mTitle = $("#modalTitle"), mBody = $("#modalBody"), mFoot = $("#modalFoot");
+  function openModal(title, bodyHTML, footHTML) {
+    mTitle.textContent = title; mBody.innerHTML = bodyHTML; mFoot.innerHTML = footHTML || ""; mask.hidden = false;
+  }
+  function closeModal() { mask.hidden = true; }
+  $("#modalClose").onclick = closeModal;
+  mask.onclick = (e) => { if (e.target === mask) closeModal(); };
+  window.__close = closeModal;
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2200);
+  }
+
+  function addPoints(studentId, n) {
+    const st = findStudent(studentId); if (!st) return;
+    st.points = Math.max(0, st.points + n); save();
+  }
+
+  /* ---------- 学生自助打卡 URL / 二维码 ---------- */
+  function stuCheckinUrl(studentId) {
+    const base = location.href.split("?")[0];
+    return `${base}?stu=${encodeURIComponent(studentId)}&cls=${encodeURIComponent(DB.current)}`;
+  }
+  // 离线生成二维码（内嵌算法，不依赖任何外网服务）
+  function makeQRCanvas(text, size) {
+    if (typeof qrcode === "undefined") return null; // 库未加载则降级为复制链接
+    try {
+      const qr = qrcode(0, "M"); // typeNumber=0 自动选择版本，纠错等级 M
+      qr.addData(text); qr.make();
+      const count = qr.getModuleCount();
+      const margin = 2;
+      const total = count + margin * 2;
+      const cell = Math.max(1, Math.floor(size / total));
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = cell * total;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#1f241a";
+      for (let r = 0; r < count; r++)
+        for (let cC = 0; cC < count; cC++)
+          if (qr.isDark(r, cC)) ctx.fillRect((cC + margin) * cell, (r + margin) * cell, cell, cell);
+      return canvas;
+    } catch (e) { console.warn("二维码生成失败", e); return null; }
+  }
+
+  /* =====================================================================
+     渲染调度
+     ===================================================================== */
+  const titles = {
+    dashboard: ["仪表盘", "今天也要照顾好小家伙们呀～"],
+    pets: ["宠物档案", "记录每只班级成员的信息与健康状况"],
+    students: ["学生管理", "管理学生、分组与成长积分"],
+    duty: ["值日轮值", "自动排班，谁今天照顾谁一目了然"],
+    checkin: ["护理打卡", "记录每一次照顾，自动累积积分"],
+    qr: ["学生二维码", "把二维码发给学生，扫码即可自助打卡"],
+    shop: ["积分商城", "用积分兑换小奖励，激励责任感"],
+    health: ["健康管理", "疫苗、体检与体重趋势提醒"],
+    report: ["本周周报", "一周照护总结，可导出图片发家长群"],
+    settings: ["系统设置", "班级、同步与数据备份"],
+    leads: ["招生线索", "跟进潜客、安排试听、转化报名与老带新奖励"],
+  };
+  let studentMode = null; // {studentId}
+
+  function renderView(view) {
+    const [t, sub] = titles[view] || titles.dashboard;
+    $("#viewTitle").textContent = t; $("#viewSub").textContent = sub;
+    const c = $("#content");
+    const map = { dashboard: vDashboard, pets: vPets, students: vStudents, leads: vLeads, duty: vDuty,
+      checkin: vCheckin, qr: vQR, shop: vShop, health: vHealth, report: vReport, settings: vSettings };
+    (map[view] || vDashboard)(c);
+    $("#classNameLabel").textContent = C().name;
+    $("#teacherChip").textContent = "👩‍🏫 " + C().teacher.name;
+    const rb = $("#roleBadge"); if (rb) rb.textContent = DB.auth.role ? (ROLE_CN[DB.auth.role] || DB.auth.role) : "本地模式";
+    refreshClassSwitch();
+  }
+
+  function refreshClassSwitch() {
+    const cs = $("#classSwitch"), cp = $("#campusSwitch"); if (!cs) return;
+    if (cp) {
+      const cps = Object.values(DB.campuses);
+      cp.innerHTML = cps.map((c) => `<option value="${c.id}" ${c.id === (DB.curCampus || C().campusId) ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+    }
+    const campus = (cp && cp.value) || C().campusId || "default";
+    DB.curCampus = campus;
+    const order = DB.order.filter((id) => (DB.classes[id] || {}).campusId === campus);
+    if (!order.includes(DB.current)) DB.current = order[0] || DB.order[0];
+    cs.innerHTML = order.map((id) => `<option value="${id}" ${id === DB.current ? "selected" : ""}>${esc(DB.classes[id].name)}</option>`).join("");
+  }
+  $("#classSwitch").onchange = (e) => { DB.current = e.target.value; save(); renderView("dashboard");
+    $$(".nav-item").forEach((x) => x.classList.toggle("active", x.dataset.view === "dashboard")); };
+  if ($("#campusSwitch")) $("#campusSwitch").onchange = (e) => {
+    DB.curCampus = e.target.value;
+    if (!DB.order.filter((id) => DB.classes[id].campusId === e.target.value).includes(DB.current)) {
+      DB.current = DB.order.find((id) => DB.classes[id].campusId === e.target.value);
+    }
+    save(); renderView("dashboard");
+    $$(".nav-item").forEach((x) => x.classList.toggle("active", x.dataset.view === "dashboard"));
+  };
+
+  $("#nav").addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-item"); if (!btn) return;
+    $$(".nav-item").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active"); renderView(btn.dataset.view);
+  });
+  $("#menuToggle").onclick = () => $("#sidebar").classList.toggle("open");
+
+  /* =====================================================================
+     仪表盘
+     ===================================================================== */
+  function vDashboard(c) {
+    const td = fmt(today());
+    const weekStart = fmt(mondayOf(today()));
+    const todayDuties = C().duties.filter((d) => d.date === td);
+    const pending = todayDuties.filter((d) => !d.done);
+    const totalPoints = C().students.reduce((a, s) => a + s.points, 0);
+    const overdue = C().pets.filter((p) => p.health.nextCheck && p.health.nextCheck <= fmt(addDays(today(), 3)));
+    const renewList = C().students.filter((s) => s.type === "正式" && needRenew(s));
+
+    c.innerHTML = `
+      <div class="grid stats">
+        ${statCard("🐾", "班级宠物", C().pets.length, "var(--brand-soft)", "var(--brand-ink)")}
+        ${statCard("🧒", "在册学生", C().students.length, "var(--info-soft)", "var(--info)")}
+        ${statCard("📅", "今日待办", pending.length, pending.length ? "var(--warn-soft)" : "var(--brand-soft)", pending.length ? "var(--warn)" : "var(--brand-ink)")}
+        ${statCard("⭐", "累计积分", totalPoints, "var(--accent-soft)", "#9a5a1c")}
+      </div>
+      <div class="section-title"><h2>今日护理安排</h2>
+        <button class="btn btn-sm btn-primary" data-go="duty">去排班 →</button></div>
+      <div class="card">
+        ${todayDuties.length ? `<div class="list">${todayDuties.map(dutyItem).join("")}</div>`
+          : `<div class="empty">本周还没有排班，点右上角「去排班」生成值日表吧。</div>`}
+      </div>
+      ${renewList.length ? `<div class="card" style="margin-bottom:18px;background:var(--warn-soft)"><h3 style="color:var(--warn)">⏰ 待续费 / 课时不足（${renewList.length}）</h3><div class="list">${renewList.map((s) => `
+        <div class="list-item"><div class="li-main"><div class="li-title">${esc(s.name)}（${esc(s.type)}）</div>
+          <div class="li-sub">剩余 ${remainLessons(s)} 课时${s.expireDate ? " · " + esc(s.expireDate) + " 到期" : ""} · 家长 ${esc(s.parentName || "—")} ${esc(s.parentPhone || "")}</div></div>
+        <span class="tag tag-warn">续费</span></div>`).join("")}</div></div>` : ""}
+      ${C().leads.length ? `<div class="card" style="margin-bottom:18px;background:var(--info-soft)"><h3 style="color:var(--info)">🎯 招生漏斗（${C().leads.length} 条线索）</h3>
+        <div class="funnel-row">${["待跟进", "已试听", "已报名", "已流失"].map((st) => {
+          const n = C().leads.filter((l) => l.status === st).length;
+          const tc = { "待跟进": "tag-warn", "已试听": "tag-info", "已报名": "tag-ok", "已流失": "tag-gray" }[st];
+          return `<span class="tag ${tc}">${st} ${n}</span>`;
+        }).join("")}</div>
+        <button class="btn btn-sm btn-primary" data-go="leads" style="margin-top:10px">管理线索 →</button></div>` : ""}
+      <div class="grid cards-2" style="margin-top:22px">
+        <div class="card"><h3>⚠️ 健康提醒</h3>
+          ${overdue.length ? `<div class="list">${overdue.map((p) => `
+            <div class="list-item"><div class="li-main"><div class="li-title">${p.emoji} ${esc(p.name)}</div>
+              <div class="li-sub">下次体检：${esc(p.health.nextCheck)}${p.health.nextCheck < td ? "（已逾期）" : "（临近）"}</div></div>
+              <span class="tag tag-warn">关注</span></div>`).join("")}</div>`
+          : `<div class="empty">暂无临近的体检安排 🎉</div>`}
+        </div>
+        <div class="card"><h3>🕒 最近打卡</h3>
+          ${C().checkins.length ? `<div class="timeline">${[...C().checkins].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map((k) => {
+            const st = findStudent(k.studentId), p = findPet(k.petId);
+            return `<div class="tl-item"><div class="li-title">${esc(st?st.name:"?")} 照顾了 ${esc(p?p.name:"?")} · ${esc(k.type)}</div>
+              <div class="li-sub">${esc(k.date)} ${esc(k.note||"")}</div></div>`;
+          }).join("")}</div>` : `<div class="empty">还没有打卡记录</div>`}
+        </div>
+      </div>`;
+    wireGo(c); wireDutyToggles(c, "dashboard");
+  }
+  function statCard(ico, lbl, val, bg, fg) {
+    return `<div class="card stat-card"><div class="stat-ico" style="background:${bg};color:${fg}">${ico}</div>
+      <div><div class="stat-val">${val}</div><div class="stat-lbl">${lbl}</div></div></div>`;
+  }
+  function dutyItem(d) {
+    const st = findStudent(d.studentId), p = findPet(d.petId);
+    return `<div class="list-item"><div class="li-main"><div class="li-title">${esc(p?p.name:"?")} · ${esc(d.type)}</div>
+      <div class="li-sub">负责人：${esc(st?st.name:"未分配")}</div></div>
+      <button class="btn btn-sm ${d.done ? "btn-ghost" : "btn-primary"} duty-toggle" data-id="${d.id}">${d.done ? "已完成" : "标记完成"}</button></div>`;
+  }
+  function wireGo(c) {
+    $$("[data-go]", c).forEach((b) => b.onclick = () => {
+      $$(".nav-item").forEach((x) => x.classList.toggle("active", x.dataset.view === b.dataset.go));
+      renderView(b.dataset.go);
+    });
+  }
+  function wireDutyToggles(c) {
+    $$(".duty-toggle", c).forEach((b) => b.onclick = () => {
+      const d = C().duties.find((x) => x.id === b.dataset.id); if (!d) return;
+      d.done = !d.done;
+      if (d.done && !d.awarded) { addPoints(d.studentId, 3); d.awarded = true; }
+      else if (!d.done && d.awarded) { addPoints(d.studentId, -3); d.awarded = false; }
+      save(); toast(d.done ? "已完成 +3 积分" : "已撤销"); renderView("dashboard");
+    });
+  }
+
+  /* =====================================================================
+     宠物档案
+     ===================================================================== */
+  function vPets(c) {
+    c.innerHTML = `
+      <div class="section-title"><h2>全部宠物（${C().pets.length}）</h2>
+        <button class="btn btn-primary" id="addPet">＋ 添加宠物</button></div>
+      <div class="grid cards-auto">
+        ${C().pets.length ? C().pets.map(petCard).join("")
+          : `<div class="empty">还没有宠物，点「添加宠物」录入第一只吧。</div>`}
+      </div>`;
+    $("#addPet", c).onclick = () => petForm(null);
+    $$(".pet-edit", c).forEach((b) => b.onclick = () => petForm(b.dataset.id));
+    $$(".pet-del", c).forEach((b) => b.onclick = () => {
+      if (!confirm("确定删除该宠物？相关打卡记录会保留但无法关联。")) return;
+      C().pets = C().pets.filter((p) => p.id !== b.dataset.id); save(); toast("已删除"); renderView("pets");
+    });
+    $$(".pet-detail", c).forEach((b) => b.onclick = () => petDetail(b.dataset.id));
+  }
+  function petCard(p) {
+    return `<div class="card pet-card"><div class="pet-avatar">${p.emoji || "🐾"}</div>
+      <div class="pet-name">${esc(p.name)}</div><div class="pet-meta">${esc(p.species)} · ${esc(p.gender)}</div>
+      <div class="row-actions">
+        <button class="btn btn-sm btn-ghost pet-detail" data-id="${p.id}">详情</button>
+        <button class="btn btn-sm btn-ghost pet-edit" data-id="${p.id}">编辑</button>
+        <button class="btn btn-sm btn-danger pet-del" data-id="${p.id}">删</button>
+      </div></div>`;
+  }
+  function petForm(id) {
+    const p = id ? findPet(id) : { emoji: "🐰", gender: "母", species: "", birthday: "", arrival: "", note: "", health: { weight: null, lastCheck: "", nextCheck: "", vaccines: [], weights: [] } };
+    openModal(id ? "编辑宠物" : "添加宠物", `
+      <div class="field-row"><div class="field"><label>名字</label><input class="input" id="f_name" value="${esc(p.name)}"></div>
+        <div class="field"><label>头像(emoji)</label><input class="input" id="f_emoji" value="${esc(p.emoji)}" maxlength="2"></div></div>
+      <div class="field-row"><div class="field"><label>物种</label><input class="input" id="f_species" value="${esc(p.species)}" placeholder="兔子/仓鼠/金鱼…"></div>
+        <div class="field"><label>性别</label><select class="select" id="f_gender">${["母","公","未知"].map((g)=>`<option ${p.gender===g?"selected":""}>${g}</option>`).join("")}</select></div></div>
+      <div class="field-row"><div class="field"><label>出生日期</label><input class="input" type="date" id="f_birth" value="${esc(p.birthday)}"></div>
+        <div class="field"><label>入班日期</label><input class="input" type="date" id="f_arr" value="${esc(p.arrival)}"></div></div>
+      <div class="field"><label>备注</label><textarea class="textarea" id="f_note">${esc(p.note)}</textarea></div>
+      <div class="field-row"><div class="field"><label>当前体重(kg，可空)</label><input class="input" type="number" step="0.01" id="f_weight" value="${p.health.weight??""}"></div>
+        <div class="field"><label>下次体检</label><input class="input" type="date" id="f_next" value="${esc(p.health.nextCheck)}"></div></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="savePet">保存</button>`);
+    $("#savePet").onclick = () => {
+      const name = $("#f_name").value.trim(); if (!name) return toast("请填写名字");
+      const data = { name, emoji: $("#f_emoji").value.trim() || "🐾", species: $("#f_species").value.trim(),
+        gender: $("#f_gender").value, birthday: $("#f_birth").value, arrival: $("#f_arr").value, note: $("#f_note").value.trim(),
+        health: { ...(p.health || { vaccines: [], weights: [] }), weight: $("#f_weight").value ? Number($("#f_weight").value) : null, nextCheck: $("#f_next").value } };
+      if (id) Object.assign(p, data);
+      else { data.id = uid(); data.health.vaccines = []; data.health.weights = []; data.health.lastCheck = ""; C().pets.push(data); }
+      save(); closeModal(); toast("已保存"); renderView("pets");
+    };
+  }
+  function petDetail(id) {
+    const p = findPet(id); if (!p) return;
+    const w = p.health.weights || [];
+    openModal(`${p.emoji} ${p.name} 的档案`, `
+      <div class="field-row"><div class="field"><label>物种 / 性别</label><div class="li-sub">${esc(p.species)} · ${esc(p.gender)}</div></div>
+        <div class="field"><label>出生 / 入班</label><div class="li-sub">${esc(p.birthday)||"—"} / ${esc(p.arrival)||"—"}</div></div></div>
+      <div class="field"><label>备注</label><div class="li-sub">${esc(p.note)||"—"}</div></div>
+      <div class="field-row"><div class="field"><label>当前体重</label><div class="li-sub">${p.health.weight??"—"} kg</div></div>
+        <div class="field"><label>下次体检</label><div class="li-sub">${esc(p.health.nextCheck)||"—"}</div></div></div>
+      <h3 style="margin-top:16px">体重记录</h3>
+      ${w.length ? `<div class="list">${[...w].sort((a,b)=>a.date.localeCompare(b.date)).map((x)=>
+        `<div class="list-item"><div class="li-main"><div class="li-title">${x.value} kg</div><div class="li-sub">${esc(x.date)} ${esc(x.note||"")}</div></div></div>`).join("")}</div>`
+        : `<div class="empty">暂无体重记录</div>`}
+      <div class="field-row" style="margin-top:12px"><div class="field"><input class="input" type="number" step="0.01" id="w_val" placeholder="体重 kg"></div>
+        <div class="field"><input class="input" type="date" id="w_date" value="${fmt(today())}"></div></div>
+      <button class="btn btn-primary btn-block" id="addWeight">＋ 添加体重记录</button>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">关闭</button>`);
+    $("#addWeight").onclick = () => {
+      const v = $("#w_val").value, d = $("#w_date").value; if (!v) return toast("请输入体重");
+      p.health.weights = p.health.weights || []; p.health.weights.push({ date: d, value: Number(v), note: "" });
+      p.health.weight = Number(v); save(); toast("已记录"); petDetail(id); renderView("pets");
+    };
+  }
+
+  /* =====================================================================
+     学生管理
+     ===================================================================== */
+  function vStudents(c) {
+    const ranked = [...C().students].sort((a, b) => b.points - a.points);
+    const renewList = C().students.filter((s) => s.type === "正式" && needRenew(s));
+    const totalRemain = C().students.reduce((a, s) => a + remainLessons(s), 0);
+    c.innerHTML = `
+      <div class="grid stats" style="margin-bottom:18px">
+        ${statCard("🎓", "在册学员", C().students.length, "var(--info-soft)", "var(--info)")}
+        ${statCard("📚", "总剩余课时", totalRemain, "var(--brand-soft)", "var(--brand-ink)")}
+        ${statCard("⏰", "待续费", renewList.length, renewList.length ? "var(--warn-soft)" : "var(--brand-soft)", renewList.length ? "var(--warn)" : "var(--brand-ink)")}
+        ${statCard("⭐", "累计积分", C().students.reduce((a, s) => a + s.points, 0), "var(--accent-soft)", "#9a5a1c")}
+      </div>
+      ${renewList.length ? `<div class="card" style="margin-bottom:18px;background:var(--warn-soft)"><h3 style="color:var(--warn)">⏰ 待续费提醒（${renewList.length}）</h3><div class="list">${renewList.map((s) => `
+        <div class="list-item"><div class="li-main"><div class="li-title">${esc(s.name)}</div>
+          <div class="li-sub">剩余 ${remainLessons(s)} 课时${s.expireDate ? " · " + esc(s.expireDate) + " 到期" : ""} · 家长 ${esc(s.parentName || "—")} ${esc(s.parentPhone || "")}</div></div>
+        <button class="btn btn-sm btn-primary stu-edit" data-id="${s.id}">去续费</button></div>`).join("")}</div></div>` : ""}
+      <div class="section-title"><h2>全部学员（${C().students.length}）</h2>
+        <button class="btn btn-primary" id="addStu">＋ 添加学员</button></div>
+      <div class="grid cards-auto">
+        ${C().students.length ? C().students.map(stuCard).join("")
+          : `<div class="empty">还没有学员，点「添加学员」开始吧。</div>`}
+      </div>
+      <div class="section-title"><h2>积分排行榜</h2></div>
+      <div class="card"><table class="table"><thead><tr><th>#</th><th>姓名</th><th>分组</th><th>身份</th><th>剩余课时</th><th>积分</th></tr></thead>
+        <tbody>${ranked.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.group)}</td>
+          <td>${s.type === "试听" ? '<span class="tag tag-gray">试听</span>' : '<span class="tag tag-ok">正式</span>'}</td>
+          <td>${remainLessons(s)}</td><td>⭐ ${s.points}</td></tr>`).join("")}</tbody></table></div>`;
+    $("#addStu", c).onclick = () => stuForm(null);
+    $$(".stu-edit", c).forEach((b) => b.onclick = () => stuForm(b.dataset.id));
+    $$(".stu-checkin", c).forEach((b) => b.onclick = () => stuCheckinConsume(b.dataset.id));
+    $$(".stu-del", c).forEach((b) => b.onclick = () => {
+      if (!confirm("删除学员？其积分与打卡记录将保留为匿名。")) return;
+      C().students = C().students.filter((s) => s.id !== b.dataset.id); save(); toast("已删除"); renderView("students");
+    });
+    $$(".stu-award", c).forEach((b) => b.onclick = () => {
+      const s = findStudent(b.dataset.id); const n = Number(prompt(`给 ${s.name} 加多少积分？`, "5"));
+      if (isNaN(n)) return; addPoints(s.id, n); save(); toast(`+${n} 积分`); renderView("students");
+    });
+    $$(".stu-share", c).forEach((b) => b.onclick = () => shareStudent(b.dataset.id));
+  }
+  function stuCard(s) {
+    const remain = remainLessons(s);
+    const renew = needRenew(s);
+    const typeTag = s.type === "试听" ? `<span class="tag tag-gray">试听</span>` : `<span class="tag tag-ok">正式</span>`;
+    return `<div class="card student-card"><div class="student-avatar">${s.emoji || "🧒"}</div>
+      <div class="pet-name">${esc(s.name)}</div><div class="pet-meta">${esc(s.group)} ${typeTag}</div>
+      <div class="stu-lessons ${renew ? "warn" : ""}">剩余课时 <b>${remain}</b> / ${Number(s.pkgTotal) || 0}</div>
+      ${renew ? `<div class="pet-meta" style="color:var(--warn)">⚠ 需续费</div>` : ""}
+      <div class="points-badge">⭐ ${s.points}</div>
+      <div class="row-actions">
+        <button class="btn btn-sm btn-primary stu-checkin" data-id="${s.id}">签到消课</button>
+        <button class="btn btn-sm btn-ghost stu-award" data-id="${s.id}">+积分</button>
+        <button class="btn btn-sm btn-ghost stu-edit" data-id="${s.id}">编辑</button>
+        <button class="btn btn-sm btn-ghost stu-share" data-id="${s.id}">家长分享</button>
+        <button class="btn btn-sm btn-danger stu-del" data-id="${s.id}">删</button>
+      </div></div>`;
+  }
+  function stuForm(id) {
+    const s = id ? findStudent(id) : { emoji: "🧒", group: "一组", name: "", parentName: "", parentPhone: "", channel: "到校", type: "正式", pkgTotal: 0, usedTotal: 0, enrollDate: fmt(today()), expireDate: "" };
+    const chSel = ["地推", "转介绍", "线上", "到校", "其他"].map((x) => `<option ${s.channel === x ? "selected" : ""}>${x}</option>`).join("");
+    const tySel = ["正式", "试听"].map((x) => `<option ${s.type === x ? "selected" : ""}>${x}</option>`).join("");
+    const canEditLessons = (() => { const r = DB.auth.role; return !r || r === "owner" || r === "manager" || r === "teacher"; })();
+    openModal(id ? "编辑学员" : "添加学员", `
+      <div class="field-row"><div class="field"><label>姓名</label><input class="input" id="s_name" value="${esc(s.name)}"></div>
+        <div class="field"><label>头像</label><input class="input" id="s_emoji" value="${esc(s.emoji)}" maxlength="2"></div></div>
+      <div class="field-row"><div class="field"><label>分组 / 班级</label><input class="input" id="s_group" value="${esc(s.group)}" placeholder="一组 / 二组 …"></div>
+        <div class="field"><label>家长姓名</label><input class="input" id="s_parent" value="${esc(s.parentName || "")}" placeholder="选填"></div></div>
+      <div class="field"><label>家长电话</label><input class="input" id="s_phone" value="${esc(s.parentPhone || "")}" placeholder="选填"></div>
+      <div class="field-row"><div class="field"><label>报名渠道</label><select class="select" id="s_channel">${chSel}</select></div>
+        <div class="field"><label>学员身份</label><select class="select" id="s_type">${tySel}</select></div></div>
+      ${canEditLessons ? `<div class="field-row"><div class="field"><label>课包总课时</label><input class="input" type="number" id="s_total" value="${Number(s.pkgTotal) || 0}" min="0"></div>
+        <div class="field"><label>已消课时</label><input class="input" type="number" id="s_used" value="${Number(s.usedTotal) || 0}" min="0"></div></div>` : `<p class="pet-meta">（课包课时由教务/校长管理，你仅可签到消课）</p>`}
+      <div class="field-row"><div class="field"><label>报名日期</label><input class="input" type="date" id="s_enroll" value="${esc(s.enrollDate || "")}"></div>
+        <div class="field"><label>到期日期</label><input class="input" type="date" id="s_expire" value="${esc(s.expireDate || "")}"></div></div>
+      <p class="pet-meta">剩余课时：<b>${remainLessons(s)}</b>（总 ${Number(s.pkgTotal) || 0} − 已消 ${Number(s.usedTotal) || 0}）</p>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="saveStu">保存</button>`);
+    $("#saveStu").onclick = () => {
+      const name = $("#s_name").value.trim(); if (!name) return toast("请填写姓名");
+      const pkgTotal = canEditLessons ? Math.max(0, Number($("#s_total").value) || 0) : (Number(s.pkgTotal) || 0);
+      const usedTotal = canEditLessons ? Math.max(0, Number($("#s_used").value) || 0) : (Number(s.usedTotal) || 0);
+      const data = { name, emoji: $("#s_emoji").value.trim() || "🧒", group: $("#s_group").value.trim() || "未分组",
+        parentName: $("#s_parent").value.trim(), parentPhone: $("#s_phone").value.trim(),
+        channel: $("#s_channel").value, type: $("#s_type").value, pkgTotal, usedTotal,
+        enrollDate: $("#s_enroll").value, expireDate: $("#s_expire").value };
+      if (id) Object.assign(s, data);
+      else { data.id = uid(); data.points = 0; data.consumeLog = []; C().students.push(data); }
+      save(); closeModal(); toast("已保存"); renderView("students");
+    };
+  }
+  function stuCheckinConsume(id) {
+    const s = findStudent(id); if (!s) return;
+    openModal(`签到消课 · ${esc(s.name)}`, `
+      <div class="pet-meta">课包剩余 <b>${remainLessons(s)}</b> / 总 ${Number(s.pkgTotal) || 0} 课时${s.type === "试听" ? ' · <span class="tag tag-gray">试听</span>' : ""}</div>
+      <div class="field-row" style="margin-top:10px">
+        <div class="field"><label>本次消课（课时）</label><input class="input" type="number" id="ck_lessons" value="1" min="0" step="1"></div>
+        <div class="field"><label>日期</label><input class="input" type="date" id="ck_date" value="${fmt(today())}"></div></div>
+      <div class="field"><label>备注</label><textarea class="textarea" id="ck_note" placeholder="例如：到课第8节 / 迟到补课…"></textarea></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="doConsume">确认签到</button>`);
+    $("#doConsume").onclick = () => {
+      const n = Math.max(0, Number($("#ck_lessons").value) || 0);
+      if (!n) return toast("请填写本次消课课时");
+      if (n > remainLessons(s) && s.type === "正式" && !confirm(`本次消课 ${n} 超过剩余 ${remainLessons(s)} 课时，确认扣减（将出现负余量）？`)) return;
+      s.usedTotal = (Number(s.usedTotal) || 0) + n;
+      s.consumeLog = s.consumeLog || [];
+      s.consumeLog.push({ id: uid(), date: $("#ck_date").value, lessons: n, note: $("#ck_note").value.trim(), by: C().teacher.name });
+      save(); closeModal();
+      const left = remainLessons(s);
+      toast(`已签到，扣 ${n} 课时，剩余 ${left}`);
+      if (s.type === "正式" && left <= 3) toast("⚠ 课时不足，请提醒续费");
+      renderView("students");
+    };
+  }
+
+  /* =====================================================================
+     招生线索（培训机构版）
+     ===================================================================== */
+  function vLeads(c) {
+    const L = C().leads;
+    const cnt = (st) => L.filter((l) => l.status === st).length;
+    const follow = cnt("待跟进"), trial = cnt("已试听"), enrolled = cnt("已报名"), lost = cnt("已流失");
+    c.innerHTML = `
+      <div class="grid stats" style="margin-bottom:18px">
+        ${statCard("🎯", "招生线索", L.length, "var(--info-soft)", "var(--info)")}
+        ${statCard("📞", "待跟进", follow, follow ? "var(--warn-soft)" : "var(--brand-soft)", follow ? "var(--warn)" : "var(--brand-ink)")}
+        ${statCard("🔍", "已试听", trial, "var(--info-soft)", "var(--info)")}
+        ${statCard("🎉", "已报名", enrolled, "var(--brand-soft)", "var(--brand-ink)")}
+      </div>
+      <div class="section-title"><h2>全部线索（${L.length}）</h2>
+        <button class="btn btn-primary" id="addLead">＋ 新增线索</button></div>
+      ${L.length ? `<div class="grid cards-auto">${L.map(leadCard).join("")}</div>`
+        : `<div class="empty">还没有招生线索，点「新增线索」录入第一条吧。</div>`}`;
+    $("#addLead", c).onclick = () => leadForm(null);
+    $$(".lead-edit", c).forEach((b) => b.onclick = () => leadForm(b.dataset.id));
+    $$(".lead-del", c).forEach((b) => b.onclick = () => {
+      if (!confirm("删除该线索？")) return;
+      C().leads = C().leads.filter((l) => l.id !== b.dataset.id); save(); toast("已删除"); renderView("leads");
+    });
+    $$(".lead-follow", c).forEach((b) => b.onclick = () => leadFollow(b.dataset.id));
+    $$(".lead-trial", c).forEach((b) => b.onclick = () => leadTrial(b.dataset.id));
+    $$(".lead-convert", c).forEach((b) => b.onclick = () => leadConvert(b.dataset.id));
+  }
+  function leadCard(l) {
+    const tag = { "待跟进": '<span class="tag tag-warn">待跟进</span>', "已试听": '<span class="tag tag-info">已试听</span>',
+      "已报名": '<span class="tag tag-ok">已报名</span>', "已流失": '<span class="tag tag-gray">已流失</span>' }[l.status] || `<span class="tag tag-gray">${esc(l.status)}</span>`;
+    const last = (l.followups || []).slice(-1)[0];
+    const alive = l.status !== "已报名" && l.status !== "已流失";
+    return `<div class="card lead-card"><div class="lead-head"><div class="pet-name">${esc(l.name)}</div>${tag}</div>
+      <div class="pet-meta">${esc(l.parentName || "家长未填")} · ${esc(l.parentPhone || "—")}</div>
+      <div class="pet-meta">来源：${esc(l.channel || "—")}${l.referrerName ? " · 推荐人 " + esc(l.referrerName) : ""}</div>
+      ${l.trialDate ? `<div class="pet-meta">试听：${esc(l.trialDate)}</div>` : ""}
+      <div class="pet-meta">${last ? "最近跟进：" + esc(last.date) + " " + esc(last.note) : "暂无跟进记录"}</div>
+      <div class="row-actions">
+        ${alive ? `<button class="btn btn-sm btn-primary lead-trial" data-id="${l.id}">安排试听</button>` : ""}
+        ${alive ? `<button class="btn btn-sm btn-ok lead-convert" data-id="${l.id}">转为学员</button>` : ""}
+        <button class="btn btn-sm btn-ghost lead-follow" data-id="${l.id}">跟进</button>
+        <button class="btn btn-sm btn-ghost lead-edit" data-id="${l.id}">编辑</button>
+        <button class="btn btn-sm btn-danger lead-del" data-id="${l.id}">删</button>
+      </div></div>`;
+  }
+  function leadForm(id) {
+    const l = id ? C().leads.find((x) => x.id === id) : { name: "", parentName: "", parentPhone: "", channel: "地推", status: "待跟进", trialDate: "", referrerName: "" };
+    const chSel = ["地推", "转介绍", "线上", "到校", "其他"].map((x) => `<option ${l.channel === x ? "selected" : ""}>${x}</option>`).join("");
+    const stSel = ["待跟进", "已试听", "已报名", "已流失"].map((x) => `<option ${l.status === x ? "selected" : ""}>${x}</option>`).join("");
+    openModal(id ? "编辑线索" : "新增线索", `
+      <div class="field-row"><div class="field"><label>姓名</label><input class="input" id="l_name" value="${esc(l.name)}"></div>
+        <div class="field"><label>状态</label><select class="select" id="l_status">${stSel}</select></div></div>
+      <div class="field-row"><div class="field"><label>家长姓名</label><input class="input" id="l_parent" value="${esc(l.parentName || "")}"></div>
+        <div class="field"><label>家长电话</label><input class="input" id="l_phone" value="${esc(l.parentPhone || "")}"></div></div>
+      <div class="field-row"><div class="field"><label>来源渠道</label><select class="select" id="l_channel">${chSel}</select></div>
+        <div class="field"><label>试听日期</label><input class="input" type="date" id="l_trial" value="${esc(l.trialDate || "")}"></div></div>
+      <div class="field"><label>推荐人（老学员姓名，选填）</label><input class="input" id="l_ref" value="${esc(l.referrerName || "")}" placeholder="填后，转化报名时给该学员发推荐奖励"></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="saveLead">保存</button>`);
+    $("#saveLead").onclick = () => {
+      const name = $("#l_name").value.trim(); if (!name) return toast("请填写姓名");
+      const data = { name, status: $("#l_status").value, parentName: $("#l_parent").value.trim(),
+        parentPhone: $("#l_phone").value.trim(), channel: $("#l_channel").value, trialDate: $("#l_trial").value, referrerName: $("#l_ref").value.trim() };
+      if (id) Object.assign(l, data);
+      else { data.id = uid(); data.followups = []; data.createdAt = fmt(today()); data.rewardGiven = false; C().leads.push(data); }
+      save(); closeModal(); toast("已保存"); renderView("leads");
+    };
+  }
+  function leadFollow(id) {
+    const l = C().leads.find((x) => x.id === id); if (!l) return;
+    const fs = (l.followups || []).map((f) => `<div class="pet-meta">· ${esc(f.date)} ${esc(f.note)}</div>`).join("");
+    openModal(`跟进记录 · ${esc(l.name)}`, `
+      <div class="pet-meta">已有跟进（${ (l.followups || []).length } 条）：</div>
+      ${fs || '<div class="pet-meta">暂无</div>'}
+      <div class="field-row" style="margin-top:10px"><div class="field"><label>日期</label><input class="input" type="date" id="f_date" value="${fmt(today())}"></div></div>
+      <div class="field"><label>跟进内容</label><textarea class="textarea" id="f_note" placeholder="电话未接 / 已加微信 / 约周六试听…"></textarea></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="saveFollow">添加跟进</button>`);
+    $("#saveFollow").onclick = () => {
+      const note = $("#f_note").value.trim(); if (!note) return toast("请填写跟进内容");
+      l.followups = l.followups || []; l.followups.push({ date: $("#f_date").value, note });
+      save(); closeModal(); toast("已记录跟进"); renderView("leads");
+    };
+  }
+  function leadTrial(id) {
+    const l = C().leads.find((x) => x.id === id); if (!l) return;
+    openModal(`安排试听 · ${esc(l.name)}`, `
+      <div class="field-row"><div class="field"><label>试听日期</label><input class="input" type="date" id="t_date" value="${esc(l.trialDate || fmt(today()))}"></div>
+        <div class="field"><label>备注</label><input class="input" id="t_note" placeholder="科目 / 时间 / 老师"></div></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="saveTrial">确认试听</button>`);
+    $("#saveTrial").onclick = () => {
+      l.trialDate = $("#t_date").value; l.status = "已试听";
+      l.followups = l.followups || []; l.followups.push({ date: fmt(today()), note: "安排试听：" + $("#t_note").value.trim() });
+      save(); closeModal(); toast("已设为试听"); renderView("leads");
+    };
+  }
+  function leadConvert(id) {
+    const l = C().leads.find((x) => x.id === id); if (!l) return;
+    const ref = l.referrerName ? C().students.find((s) => s.name === l.referrerName) : null;
+    const refBlock = ref
+      ? `<div class="field"><label>给推荐人「${esc(ref.name)}」发奖励</label><select class="select" id="c_reward"><option value="10">+10 积分</option><option value="20">+20 积分</option><option value="0">不发</option></select></div>`
+      : `<div class="pet-meta">${l.referrerName ? `未找到名为「${esc(l.referrerName)}」的学员，无法发奖励` : "未填写推荐人，转化后不发推荐奖励"}</div>`;
+    openModal(`转为正式学员 · ${esc(l.name)}`, `
+      <p class="pet-meta">将创建一名正式学员，并同步家长、电话、渠道等信息；试听课时记为已消。</p>
+      <div class="field-row"><div class="field"><label>课包总课时</label><input class="input" type="number" id="c_total" value="24" min="0"></div>
+        <div class="field"><label>已消课时（试听）</label><input class="input" type="number" id="c_used" value="1" min="0"></div></div>
+      <div class="field-row"><div class="field"><label>报名日期</label><input class="input" type="date" id="c_enroll" value="${fmt(today())}"></div>
+        <div class="field"><label>到期日期</label><input class="input" type="date" id="c_expire" value=""></div></div>
+      ${refBlock}
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="doConvert">确认转化</button>`);
+    $("#doConvert").onclick = () => {
+      const total = Math.max(0, Number($("#c_total").value) || 0), used = Math.max(0, Number($("#c_used").value) || 0);
+      const ns = { id: uid(), name: l.name, emoji: "🧒", group: "新生组", points: 0,
+        parentName: l.parentName || "", parentPhone: l.parentPhone || "", channel: l.channel || "到校", type: "正式",
+        pkgTotal: total, usedTotal: used, enrollDate: $("#c_enroll").value, expireDate: $("#c_expire").value, consumeLog: [] };
+      C().students.push(ns);
+      l.status = "已报名"; l.followups = l.followups || []; l.followups.push({ date: fmt(today()), note: "已转为正式学员" });
+      if (ref) { const re = document.getElementById("c_reward"); const reward = re ? Number(re.value) || 0 : 0;
+        if (reward > 0) { addPoints(ref.id, reward); l.rewardGiven = true; toast(`已给 ${ref.name} +${reward} 积分推荐奖励`); } }
+      save(); closeModal(); toast(`${l.name} 已转为正式学员 🎉`); renderView("leads");
+    };
+  }
+
+  /* =====================================================================
+     值日轮值
+     ===================================================================== */
+  let dutyWeekStart = fmt(mondayOf(today()));
+  function vDuty(c) {
+    const ws = parseD(dutyWeekStart);
+    const days = Array.from({ length: 7 }, (_, i) => fmt(addDays(ws, i)));
+    const dutiesBy = {};
+    C().duties.forEach((d) => { (dutiesBy[d.date] = dutiesBy[d.date] || {})[d.petId + "|" + d.type] = d; });
+    c.innerHTML = `
+      <div class="section-title"><h2>本周值日表</h2>
+        <div style="display:flex;gap:8px">
+          <input class="input" type="date" id="weekStart" value="${dutyWeekStart}" style="width:auto">
+          <button class="btn btn-primary" id="genDuty">生成 / 刷新排班</button>
+        </div></div>
+      <div class="card" style="overflow-x:auto">
+        ${C().pets.length && C().students.length ? `
+        <table class="table"><thead><tr><th>宠物 \\ 日期</th>${days.map((d, i) =>
+          `<th>${WEEK_CN[i]}<br><small>${d.slice(5)}</small></th>`).join("")}</tr></thead>
+        <tbody>${C().pets.map((p) => `<tr><td><strong>${p.emoji} ${esc(p.name)}</strong></td>${
+          days.map((d, i) => {
+            const cell = dutiesBy[d]?.[p.id + "|" + DUTY_TYPES[i % 3]];
+            const st = cell && findStudent(cell.studentId);
+            return `<td>${cell ? `<div style="font-weight:600">${esc(st ? st.name : "未分配")}</div>
+              <div class="pet-meta">${DUTY_TYPES[i % 3]}</div>
+              <button class="btn btn-sm ${cell.done ? "btn-ghost" : "btn-primary"} duty-cell" data-id="${cell.id}" style="margin-top:4px">${cell.done ? "✓" : "完成"}</button>`
+              : `<span class="pet-meta">—</span>`}</td>`;
+          }).join("")}</tr>`).join("")}</tbody></table>`
+        : `<div class="empty">请先在「宠物档案」和「学生管理」中添加数据。</div>`}
+      </div>
+      <p class="pet-meta">说明：系统按学生名单轮流分配每日负责宠物，任务类型在 喂食 / 清洁 / 陪伴 间循环。标记「完成」会自动给负责学生 +3 积分。</p>`;
+    $("#weekStart", c).onchange = (e) => { dutyWeekStart = e.target.value; renderView("duty"); };
+    $("#genDuty", c).onclick = () => { generateDuties(dutyWeekStart); toast("排班已生成"); renderView("duty"); };
+    $$(".duty-cell", c).forEach((b) => b.onclick = () => {
+      const d = C().duties.find((x) => x.id === b.dataset.id); if (!d) return;
+      d.done = !d.done;
+      if (d.done && !d.awarded) { addPoints(d.studentId, 3); d.awarded = true; }
+      else if (!d.done && d.awarded) { addPoints(d.studentId, -3); d.awarded = false; }
+      save(); renderView("duty");
+    });
+  }
+  function generateDuties(weekStartStr) {
+    const ws = parseD(weekStartStr); const start = fmt(ws), end = fmt(addDays(ws, 6));
+    C().duties = C().duties.filter((d) => d.date < start || d.date > end);
+    if (!C().students.length || !C().pets.length) return;
+    for (let di = 0; di < 7; di++) for (let pi = 0; pi < C().pets.length; pi++) {
+      C().duties.push({ id: uid(), petId: C().pets[pi].id, type: DUTY_TYPES[(pi + di) % 3],
+        studentId: C().students[(pi + di) % C().students.length].id, date: fmt(addDays(ws, di)), done: false, awarded: false });
+    }
+    save();
+  }
+
+  /* =====================================================================
+     护理打卡
+     ===================================================================== */
+  function vCheckin(c) {
+    c.innerHTML = `
+      <div class="card" style="margin-bottom:18px"><h3>＋ 新建打卡</h3>
+        <div class="field-row"><div class="field"><label>学生</label><select class="select" id="c_stu">${C().students.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></div>
+          <div class="field"><label>宠物</label><select class="select" id="c_pet">${C().pets.map((p) => `<option value="${p.id}">${p.emoji} ${esc(p.name)}</option>`).join("")}</select></div></div>
+        <div class="field-row"><div class="field"><label>护理类型</label><select class="select" id="c_type">${DUTY_TYPES.map((t) => `<option>${t}</option>`).join("")}</select></div>
+          <div class="field"><label>日期</label><input class="input" type="date" id="c_date" value="${fmt(today())}"></div></div>
+        <div class="field"><label>备注</label><textarea class="textarea" id="c_note" placeholder="例如：加了萝卜、换了清水…"></textarea></div>
+        <button class="btn btn-primary btn-block" id="doCheckin">提交打卡（+2 积分）</button>
+      </div>
+      <div class="section-title"><h2>打卡记录（${C().checkins.length}）</h2></div>
+      <div class="card"><div class="list">
+        ${C().checkins.length ? [...C().checkins].sort((a,b)=>b.date.localeCompare(a.date)).map((k) => {
+          const st = findStudent(k.studentId), p = findPet(k.petId);
+          return `<div class="list-item"><div class="li-main"><div class="li-title">${esc(st?st.name:"?")} · ${p?p.emoji+" "+esc(p.name):"?"} · ${esc(k.type)}</div>
+            <div class="li-sub">${esc(k.date)} ${esc(k.note||"")}</div></div><button class="btn btn-sm btn-danger ck-del" data-id="${k.id}">删</button></div>`;
+        }).join("") : `<div class="empty">还没有打卡记录</div>`}
+      </div></div>`;
+    $("#doCheckin", c).onclick = () => {
+      if (!C().students.length || !C().pets.length) return toast("请先添加学生和宠物");
+      const rec = { id: uid(), studentId: $("#c_stu").value, petId: $("#c_pet").value, type: $("#c_type").value, date: $("#c_date").value, note: $("#c_note").value.trim() };
+      C().checkins.push(rec); addPoints(rec.studentId, 2); save(); toast("打卡成功 +2"); renderView("checkin");
+    };
+    $$(".ck-del", c).forEach((b) => b.onclick = () => { C().checkins = C().checkins.filter((k) => k.id !== b.dataset.id); save(); toast("已删除"); renderView("checkin"); });
+  }
+
+  /* =====================================================================
+     学生二维码（扫码自助打卡）
+     ===================================================================== */
+  function vQR(c) {
+    if (!C().students.length) return void (c.innerHTML = `<div class="empty">请先在「学生管理」中添加学生。</div>`);
+    c.innerHTML = `
+      <div class="card" style="margin-bottom:16px">
+        <h3>🔳 学生自助打卡二维码</h3>
+        <p class="pet-meta">把每个学生的二维码打印或发到班级群，学生用手机扫码即可进入自己的打卡页，选宠物、选任务提交，自动 +2 积分。<br>
+        <strong>提示：</strong>要让手机扫码能打开，请通过「同步服务器」地址访问本系统（手机与电脑同一网络），二维码才会指向可访问的网址。二维码由本机离线生成，断网也能用。</p>
+      </div>
+      <div class="grid qr-grid">
+        ${C().students.map((s) => {
+          const url = stuCheckinUrl(s.id);
+          return `<div class="card qr-card"><div class="student-avatar">${s.emoji || "🧒"}</div>
+            <div class="pet-name">${esc(s.name)}</div>
+            <div class="qr-holder" data-url="${esc(url)}"></div>
+            <div class="qr-code-url">${esc(url)}</div>
+            <div class="row-actions">
+              <button class="btn btn-sm btn-ghost qr-copy" data-url="${esc(url)}">复制链接</button>
+            </div></div>`;
+        }).join("")}
+      </div>`;
+    $$(".qr-holder", c).forEach((h) => {
+      const cv = makeQRCanvas(h.dataset.url, 168);
+      if (cv) h.appendChild(cv);
+      else { h.style.display = "none"; h.insertAdjacentHTML("afterend", `<div class="qr-code-url">⚠️ 二维码组件未加载，请复制链接发给学生。</div>`); }
+    });
+    $$(".qr-copy", c).forEach((b) => b.onclick = () => {
+      navigator.clipboard?.writeText(b.dataset.url).then(() => toast("链接已复制"), () => toast("复制失败，请手动选择"));
+    });
+  }
+
+  /* =====================================================================
+     积分商城
+     ===================================================================== */
+  function vShop(c) {
+    c.innerHTML = `
+      <div class="section-title"><h2>可兑换奖励（${C().rewards.length}）</h2>
+        <button class="btn btn-primary" id="addRew">＋ 添加奖励</button></div>
+      <div class="grid cards-auto">
+        ${C().rewards.length ? C().rewards.map((r) => `<div class="card pet-card"><div class="pet-avatar">🎁</div>
+          <div class="pet-name">${esc(r.name)}</div><div class="pet-meta">${r.cost} 积分</div>
+          <div class="row-actions"><button class="btn btn-sm btn-primary rew-exchange" data-id="${r.id}">兑换</button>
+            <button class="btn btn-sm btn-ghost rew-edit" data-id="${r.id}">编辑</button>
+            <button class="btn btn-sm btn-danger rew-del" data-id="${r.id}">删</button></div></div>`).join("")
+        : `<div class="empty">还没有奖励，点「添加奖励」吧。</div>`}
+      </div>
+      <div class="section-title"><h2>兑换记录（${C().redemptions.length}）</h2></div>
+      <div class="card"><table class="table"><thead><tr><th>学生</th><th>奖励</th><th>花费</th><th>日期</th></tr></thead>
+        <tbody>${C().redemptions.length ? [...C().redemptions].reverse().map((x) => {
+          const st = findStudent(x.studentId), r = C().rewards.find((z) => z.id === x.rewardId);
+          return `<tr><td>${esc(st?st.name:"?")}</td><td>${esc(r?r.name:"已删除")}</td><td>⭐ ${x.cost}</td><td>${esc(x.date)}</td></tr>`;
+        }).join("") : `<tr><td colspan="4" class="empty">暂无兑换</td></tr>`}</tbody></table></div>`;
+    $("#addRew", c).onclick = () => rewForm(null);
+    $$(".rew-edit", c).forEach((b) => b.onclick = () => rewForm(b.dataset.id));
+    $$(".rew-del", c).forEach((b) => b.onclick = () => { C().rewards = C().rewards.filter((r) => r.id !== b.dataset.id); save(); toast("已删除"); renderView("shop"); });
+    $$(".rew-exchange", c).forEach((b) => b.onclick = () => exchange(b.dataset.id));
+  }
+  function rewForm(id) {
+    const r = id ? C().rewards.find((x) => x.id === id) : { name: "", cost: 10 };
+    openModal(id ? "编辑奖励" : "添加奖励", `
+      <div class="field"><label>名称</label><input class="input" id="r_name" value="${esc(r.name)}"></div>
+      <div class="field"><label>所需积分</label><input class="input" type="number" id="r_cost" value="${r.cost}"></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="saveRew">保存</button>`);
+    $("#saveRew").onclick = () => {
+      const name = $("#r_name").value.trim(); if (!name) return toast("请填写名称");
+      const cost = Number($("#r_cost").value) || 0;
+      if (id) Object.assign(r, { name, cost }); else C().rewards.push({ id: uid(), name, cost });
+      save(); closeModal(); toast("已保存"); renderView("shop");
+    };
+  }
+  function exchange(rewardId) {
+    const r = C().rewards.find((x) => x.id === rewardId); if (!r) return;
+    openModal(`兑换：${r.name}`, `
+      <p>需要 <strong>${r.cost}</strong> 积分。请选择兑换的学生：</p>
+      <div class="field"><select class="select" id="ex_stu">${C().students.map((s) => `<option value="${s.id}">${esc(s.name)}（当前 ${s.points} 分）</option>`).join("")}</select></div>
+      <div id="ex_msg" class="pet-meta"></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="exOk">确认兑换</button>`);
+    const msg = $("#ex_msg"); const check = () => {
+      const st = findStudent($("#ex_stu").value);
+      msg.textContent = st.points < r.cost ? `⚠️ ${st.name} 只有 ${st.points} 分，不够兑换。` : `✅ ${st.name} 兑换后剩余 ${st.points - r.cost} 分。`;
+      msg.style.color = st.points < r.cost ? "var(--warn)" : "var(--brand-ink)";
+    };
+    $("#ex_stu").onchange = check; check();
+    $("#exOk").onclick = () => {
+      const st = findStudent($("#ex_stu").value); if (st.points < r.cost) return toast("积分不足");
+      addPoints(st.id, -r.cost); C().redemptions.push({ id: uid(), studentId: st.id, rewardId, cost: r.cost, date: fmt(today()) });
+      save(); closeModal(); toast(`${st.name} 兑换成功`); renderView("shop");
+    };
+  }
+
+  /* =====================================================================
+     健康管理
+     ===================================================================== */
+  function vHealth(c) {
+    const td = fmt(today());
+    const alerts = C().pets.filter((p) => p.health.nextCheck && p.health.nextCheck <= fmt(addDays(today(), 7)));
+    c.innerHTML = `
+      <div class="section-title"><h2>体检提醒</h2></div>
+      <div class="card">${alerts.length ? `<div class="list">${alerts.map((p) => `<div class="list-item">
+        <div class="li-main"><div class="li-title">${p.emoji} ${esc(p.name)}</div>
+          <div class="li-sub">下次体检：${esc(p.health.nextCheck)} ${p.health.nextCheck < td ? "（已逾期）" : "（7天内）"}</div></div>
+        <span class="tag ${p.health.nextCheck < td ? "tag-warn" : "tag-accent"}">需关注</span></div>`).join("")}</div>`
+        : `<div class="empty">近 7 天无体检安排 🎉</div>`}</div>
+      <div class="section-title"><h2>宠物健康档案</h2></div>
+      <div class="grid cards-2">${C().pets.length ? C().pets.map((p) => {
+        const w = (p.health.weights || []).slice(-5);
+        const trend = w.length >= 2 ? (w[w.length-1].value - w[0].value) : null;
+        return `<div class="card"><h3>${p.emoji} ${esc(p.name)}</h3>
+          <div class="field-row"><div class="field"><label>体重</label><div class="li-sub">${p.health.weight??"—"} kg</div></div>
+            <div class="field"><label>趋势</label><div class="li-sub">${trend===null?"—":(trend>=0?"▲ +"+trend:"▼ "+trend)}</div></div></div>
+          <div class="field"><label>上次 / 下次体检</label><div class="li-sub">${esc(p.health.lastCheck)||"—"} / ${esc(p.health.nextCheck)||"—"}</div></div>
+          <div class="field"><label>疫苗</label><div class="li-sub">${p.health.vaccines?.length ? p.health.vaccines.map((v)=>esc(v.name)+"("+esc(v.date)+")").join("、") : "暂无"}</div></div>
+          <button class="btn btn-sm btn-primary h-edit" data-id="${p.id}">更新健康信息</button></div>`;
+      }).join("") : `<div class="empty">暂无宠物</div>`}</div>`;
+    $$(".h-edit", c).forEach((b) => b.onclick = () => healthForm(b.dataset.id));
+  }
+  function healthForm(id) {
+    const p = findPet(id); if (!p) return; const h = p.health;
+    openModal(`更新健康 · ${p.emoji} ${p.name}`, `
+      <div class="field-row"><div class="field"><label>当前体重(kg)</label><input class="input" type="number" step="0.01" id="h_w" value="${h.weight??""}"></div>
+        <div class="field"><label>记录日期</label><input class="input" type="date" id="h_wd" value="${fmt(today())}"></div></div>
+      <div class="field-row"><div class="field"><label>上次体检</label><input class="input" type="date" id="h_lc" value="${esc(h.lastCheck)}"></div>
+        <div class="field"><label>下次体检</label><input class="input" type="date" id="h_nc" value="${esc(h.nextCheck)}"></div></div>
+      <div class="field"><label>新增疫苗（名称）</label><input class="input" id="h_vac" placeholder="留空则不添加"></div>
+      <div class="field"><label>疫苗日期</label><input class="input" type="date" id="h_vd" value="${fmt(today())}"></div>
+    `, `<button class="btn btn-ghost" onclick="window.__close()">取消</button><button class="btn btn-primary" id="hSave">保存</button>`);
+    $("#hSave").onclick = () => {
+      h.weight = $("#h_w").value ? Number($("#h_w").value) : h.weight;
+      if ($("#h_w").value) { h.weights = h.weights || []; h.weights.push({ date: $("#h_wd").value, value: Number($("#h_w").value), note: "体检记录" }); }
+      h.lastCheck = $("#h_lc").value || h.lastCheck; h.nextCheck = $("#h_nc").value || h.nextCheck;
+      const vac = $("#h_vac").value.trim(); if (vac) { h.vaccines = h.vaccines || []; h.vaccines.push({ name: vac, date: $("#h_vd").value }); }
+      save(); closeModal(); toast("已更新"); renderView("health");
+    };
+  }
+
+  /* =====================================================================
+     本周周报 + 图片导出
+     ===================================================================== */
+  function vReport(c) {
+    const ws = mondayOf(today()); const we = addDays(ws, 6);
+    const wsS = fmt(ws), weS = fmt(we);
+    const weekDuties = C().duties.filter((d) => d.date >= wsS && d.date <= weS);
+    const weekCheckins = C().checkins.filter((k) => k.date >= wsS && k.date <= weS);
+    const doneDuties = weekDuties.filter((d) => d.done);
+    const rate = weekDuties.length ? Math.round((doneDuties.length / weekDuties.length) * 100) : 0;
+    const earn = weekCheckins.length * 2 + doneDuties.length * 3;
+
+    const cnt = {};
+    weekCheckins.forEach((k) => (cnt[k.studentId] = (cnt[k.studentId] || 0) + 1));
+    doneDuties.forEach((d) => (cnt[d.studentId] = (cnt[d.studentId] || 0) + 1));
+    const top = Object.entries(cnt).map(([id, n]) => ({ st: findStudent(id), n })).filter((x) => x.st).sort((a, b) => b.n - a.n).slice(0, 5);
+
+    const petCnt = {};
+    weekCheckins.forEach((k) => (petCnt[k.petId] = (petCnt[k.petId] || 0) + 1));
+    weekDuties.forEach((d) => (petCnt[d.petId] = (petCnt[d.petId] || 0) + 1));
+    const petTop = Object.entries(petCnt).map(([id, n]) => ({ p: findPet(id), n })).filter((x) => x.p).sort((a, b) => b.n - a.n);
+
+    c.innerHTML = `
+      <div class="report-wrap">
+        <div class="card report-card">
+          <div class="student-hero"><div class="big">📈</div><h2 style="margin:6px 0">${esc(C().name)} · 本周照护周报</h2>
+            <p class="pet-meta">${wsS} ～ ${weS}</p></div>
+          <div class="report-stat-row">
+            <div class="report-stat"><div class="v">${rate}%</div><div class="stat-lbl">值日完成率</div></div>
+            <div class="report-stat"><div class="v">${weekCheckins.length}</div><div class="stat-lbl">打卡次数</div></div>
+            <div class="report-stat"><div class="v">${earn}</div><div class="stat-lbl">发放积分</div></div>
+            <div class="report-stat"><div class="v">${Object.keys(cnt).length}</div><div class="stat-lbl">参与学生</div></div>
+          </div>
+          <div class="bar-track" style="margin:12px 0"><div class="bar" style="width:${rate}%"></div></div>
+          <h3>🏆 本周之星</h3>
+          ${top.length ? `<div class="list">${top.map((x, i) => `<div class="list-item"><div class="li-main"><div class="li-title">${["🥇","🥈","🥉"][i] || "🎖️"} ${esc(x.st.name)}</div>
+            <div class="li-sub">参与照护 ${x.n} 次</div></div></div>`).join("")}</div>`
+            : `<div class="empty">本周还没有照护记录</div>`}
+          <h3 style="margin-top:14px">🐾 宠物被照顾次数</h3>
+          ${petTop.length ? `<div class="list">${petTop.map((x) => `<div class="list-item"><div class="li-main"><div class="li-title">${x.p.emoji} ${esc(x.p.name)}</div>
+            <div class="li-sub">共 ${x.n} 次</div></div></div>`).join("")}</div>` : `<div class="empty">—</div>`}
+          <button class="btn btn-primary btn-block" id="expPng" style="margin-top:16px">⬇️ 导出周报图片（PNG）</button>
+        </div>
+      </div>`;
+    $("#expPng", c).onclick = () => exportReportPng({ wsS, weS, rate, weekCheckins: weekCheckins.length, earn, top, petTop });
+  }
+  function exportReportPng(r) {
+    const W = 640, H = 920; const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const x = cv.getContext("2d");
+    x.fillStyle = "#f6f7f2"; x.fillRect(0, 0, W, H);
+    const card = (cx, cy, cw, ch) => { x.fillStyle = "#fff"; roundRect(x, cx, cy, cw, ch, 16); x.fill(); };
+    // 标题
+    x.fillStyle = "#2f3629"; x.font = "bold 26px sans-serif"; x.textAlign = "center";
+    x.fillText("📈 " + C().name + " · 本周照护周报", W / 2, 56);
+    x.fillStyle = "#6b7263"; x.font = "15px sans-serif"; x.fillText(r.wsS + " ～ " + r.weS, W / 2, 84);
+    // 统计卡
+    const stats = [["完成率", r.rate + "%"], ["打卡", r.weekCheckins], ["积分", r.earn], ["参与", r.top.length]];
+    const sw = 140, gap = 14, sx = (W - (sw * 4 + gap * 3)) / 2;
+    stats.forEach((s, i) => { const cx = sx + i * (sw + gap); card(cx, 110, sw, 86);
+      x.fillStyle = "#2f7a52"; x.font = "bold 28px sans-serif"; x.textAlign = "center"; x.fillText(String(s[1]), cx + sw / 2, 152);
+      x.fillStyle = "#6b7263"; x.font = "14px sans-serif"; x.fillText(s[0], cx + sw / 2, 178); });
+    // 本周之星
+    x.textAlign = "left"; x.fillStyle = "#2f3629"; x.font = "bold 18px sans-serif"; x.fillText("🏆 本周之星", 40, 250);
+    let y = 272;
+    if (r.top.length) r.top.forEach((t, i) => { card(40, y, W - 80, 46);
+      x.fillStyle = "#2f3629"; x.font = "16px sans-serif"; x.fillText((["🥇","🥈","🥉"][i] || "🎖️") + " " + (t.st?.name || ""), 56, y + 28);
+      x.fillStyle = "#6b7263"; x.textAlign = "right"; x.fillText("照护 " + t.n + " 次", W - 56, y + 28); x.textAlign = "left"; y += 56; });
+    else { x.fillStyle = "#6b7263"; x.font = "14px sans-serif"; x.fillText("本周还没有照护记录", 40, y + 20); y += 30; }
+    // 宠物
+    y += 16; x.fillStyle = "#2f3629"; x.font = "bold 18px sans-serif"; x.fillText("🐾 宠物被照顾次数", 40, y); y += 22;
+    if (r.petTop.length) r.petTop.forEach((t) => { card(40, y, W - 80, 42);
+      x.fillStyle = "#2f3629"; x.font = "15px sans-serif"; x.fillText((t.p?.emoji || "") + " " + (t.p?.name || ""), 56, y + 26);
+      x.fillStyle = "#6b7263"; x.textAlign = "right"; x.fillText(t.n + " 次", W - 56, y + 26); x.textAlign = "left"; y += 50; });
+    // 页脚
+    x.fillStyle = "#9aa092"; x.font = "13px sans-serif"; x.textAlign = "center";
+    x.fillText("萌宠课堂 · 班级宠物管控系统  |  " + fmt(today()), W / 2, H - 24);
+    cv.toBlob((blob) => {
+      if (!blob) return toast("导出失败");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `${C().name}_周报_${r.wsS}.png`; a.click(); URL.revokeObjectURL(a.href); toast("已导出 PNG");
+    });
+  }
+  function roundRect(x, cx, cy, cw, ch, r) {
+    x.beginPath(); x.moveTo(cx + r, cy); x.arcTo(cx + cw, cy, cx + cw, cy + ch, r);
+    x.arcTo(cx + cw, cy + ch, cx, cy + ch, r); x.arcTo(cx, cy + ch, cx, cy, r); x.arcTo(cx, cy, cx + cw, cy, r); x.closePath();
+  }
+
+  /* =====================================================================
+     系统设置（含多班级 / 云端同步）
+     ===================================================================== */
+  function vSettings(c) {
+    const a = DB.auth; const role = a.role || "";
+    c.innerHTML = `
+      <div class="grid cards-2">
+        ${role ? `<div class="card"><h3>🏢 机构账号</h3>
+          <p class="pet-meta">已登录：<b>${esc(a.user)}</b>（${ROLE_CN[role] || role}）<br>服务器：${esc(a.server)}</p>
+          <button class="btn btn-ghost btn-block" id="logoutBtn">🚪 退出登录（保留本地数据）</button>
+          <button class="btn btn-primary btn-block" id="syncNow" style="margin-top:8px">⬆️ 立即同步当前班级</button>
+          <button class="btn btn-ghost btn-block" id="pullNow" style="margin-top:8px">⬇️ 从服务器刷新</button>
+        </div>` : `<div class="card"><h3>🏢 机构服务器（多设备同步）</h3>
+          <p class="pet-meta">在登录界面输入机构服务器地址与账号，即可实现多校区、多角色、多设备数据同步。</p>
+          <p class="pet-meta">当前为 <b>本地模式</b>：数据仅存本浏览器。需要多设备请通过登录屏连接机构服务器。</p>
+        </div>`}
+        <div class="card"><h3>当前班级信息</h3>
+          ${can("editClassInfo") ? `<div class="field"><label>班级名称</label><input class="input" id="t_class" value="${esc(C().name)}"></div>
+            <div class="field"><label>老师称呼</label><input class="input" id="t_name" value="${esc(C().teacher.name)}"></div>
+            <button class="btn btn-primary" id="saveSet">保存</button>` : `<p class="pet-meta">当前角色（${ROLE_CN[role] || role}）无修改班级信息权限，请联系教务/校长。</p>`}
+          <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+          <h3>班级切换 / 新建</h3>
+          <div class="field"><label>切换班级</label><select class="select" id="t_switch">${DB.order.map((id)=>`<option value="${id}" ${id===DB.current?"selected":""}>${esc(DB.classes[id].name)}</option>`).join("")}</select></div>
+          ${can("editClassInfo") ? `<button class="btn btn-ghost btn-block" id="newClass">＋ 新建一个班级</button>` : ""}
+          ${can("deleteClass") ? `<button class="btn btn-danger btn-block" id="delClass" style="margin-top:8px">🗑️ 删除当前班级</button>` : ""}
+        </div>
+        ${can("createCampus") ? `<div class="card"><h3>🏫 校区管理（校长）</h3>
+          <p class="pet-meta">多校区数据相互隔离。新建校区后，可把班级归属到不同校区。</p>
+          <div class="field"><label>新校区名称</label><input class="input" id="newCampus" placeholder="如：阳光分校"></div>
+          <button class="btn btn-primary" id="addCampus">＋ 新建校区</button>
+          <div style="margin-top:10px">${Object.values(DB.campuses).map((cp)=>`<span class="tag tag-ok" style="margin:3px">${esc(cp.name)}</span>`).join("")}</div>
+        </div>` : ""}
+        ${can("createCampus") ? `<div class="card"><h3>👥 成员管理（校长）</h3>
+          <p class="pet-meta">添加教务/老师/助教/前台账号，并分配其可见校区。成员用各自账号登录，仅能看到被分配的校区数据。</p>
+          <div class="field-row"><div class="field"><label>用户名</label><input class="input" id="m_user" placeholder="如：teacher01"></div>
+            <div class="field"><label>密码</label><input class="input" type="password" id="m_pwd" placeholder="至少4位"></div></div>
+          <div class="field-row"><div class="field"><label>角色</label><select class="select" id="m_role">${["manager","teacher","assistant","reception"].map((r)=>`<option value="${r}">${ROLE_CN[r]}</option>`).join("")}</select></div>
+            <div class="field"><label>分配校区</label><select class="select" id="m_campus">${Object.values(DB.campuses).map((cp)=>`<option value="${cp.id}">${esc(cp.name)}</option>`).join("")}</select></div></div>
+          <button class="btn btn-primary" id="addMember">＋ 添加成员</button>
+        </div>` : ""}
+      </div>
+      <div class="card" style="margin-top:16px"><h3>数据管理（本地备份）</h3>
+        <p class="pet-meta">数据保存在本浏览器本地。建议定期导出备份。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" id="exp2">⬇️ 导出 JSON</button>
+          <button class="btn btn-ghost" id="imp2">⬆️ 导入 JSON</button>
+          <button class="btn btn-danger" id="reset">🗑️ 清空重置</button>
+        </div>
+        <input type="file" id="impFile" accept="application/json" hidden />
+      </div>
+      <div class="card" style="margin-top:16px"><h3>关于</h3>
+        <p class="pet-meta">萌宠课堂 · 班级宠物管控系统 v3 —— 多校区、角色权限、家长分享、学生扫码打卡、周报导出。纯前端运行，可连机构服务器多设备同步。</p></div>`;
+
+    if ($("#saveSet", c)) $("#saveSet", c).onclick = () => {
+      C().name = $("#t_class").value.trim() || "我的班级"; C().teacher.name = $("#t_name").value.trim() || "老师";
+      save(); toast("已保存"); renderView("settings");
+    };
+    if ($("#t_switch", c)) $("#t_switch", c).onchange = (e) => { DB.current = e.target.value; save(); toast("已切换"); renderView("settings"); };
+    if ($("#newClass", c)) $("#newClass", c).onclick = async () => {
+      const name = prompt("新班级名称：", "新班级"); if (!name) return;
+      if (DB.auth.token) {
+        try {
+          const j = await apiJSON("POST", normUrl(DB.auth.server) + "/api/class", { name: name.trim(), campusId: DB.curCampus || C().campusId, teacher: C().teacher.name });
+          await pullAllClasses(); DB.current = j.id; toast("已新建并同步"); renderView("settings");
+        } catch (e) { toast("新建失败：" + e.message); }
+      } else {
+        const cl = emptyClass(name.trim(), C().teacher.name); cl.campusId = DB.curCampus || "default";
+        DB.classes[cl.id] = cl; DB.order.push(cl.id); DB.current = cl.id; save(); toast("已新建并切换"); renderView("settings");
+      }
+    };
+    if ($("#delClass", c)) $("#delClass", c).onclick = async () => {
+      if (DB.order.length <= 1) return toast("至少保留一个班级");
+      if (!confirm(`确定删除班级「${C().name}」？数据不可恢复。`)) return;
+      if (DB.auth.token) { try { await apiJSON("DELETE", normUrl(DB.auth.server) + "/api/class/" + encodeURIComponent(DB.current)); } catch (e) { return toast("删除失败：" + e.message); } }
+      delete DB.classes[DB.current]; DB.order = DB.order.filter((id) => id !== DB.current); DB.current = DB.order[0]; save();
+      toast("已删除"); renderView("settings");
+    };
+    if ($("#addCampus", c)) $("#addCampus", c).onclick = async () => {
+      const name = $("#newCampus", c).value.trim(); if (!name) return toast("请填校区名");
+      try {
+        const j = await apiJSON("POST", normUrl(DB.auth.server) + "/api/campus", { name });
+        DB.campuses[j.id] = { id: j.id, name }; if (!DB.auth.campuses.find((x) => x.id === j.id)) DB.auth.campuses.push({ id: j.id, name }); save();
+        toast("校区已创建"); renderView("settings");
+      } catch (e) { toast("新建校区失败：" + e.message); }
+    };
+    if ($("#addMember", c)) $("#addMember", c).onclick = async () => {
+      const user = $("#m_user", c).value.trim(), pwd = $("#m_pwd", c).value, role = $("#m_role", c).value, campusId = $("#m_campus", c).value;
+      if (!user || !pwd) return toast("请填写用户名与密码");
+      try { await apiJSON("POST", normUrl(DB.auth.server) + "/api/member", { user, pwd, role, campusIds: [campusId] }); toast("成员已添加：" + user); renderView("settings"); }
+      catch (e) { toast("添加失败：" + e.message); }
+    };
+    if ($("#logoutBtn", c)) $("#logoutBtn", c).onclick = () => { DB.auth.token = ""; DB.auth.role = ""; save(); showLogin(true); };
+    if ($("#syncNow", c)) $("#syncNow", c).onclick = () => pushClass(true);
+    if ($("#pullNow", c)) $("#pullNow", c).onclick = () => pullClass(true);
+    $("#exp2", c).onclick = exportData;
+    $("#imp2", c).onclick = () => $("#impFile", c).click();
+    $("#impFile", c).onchange = (e) => importData(e.target.files[0]);
+    $("#reset", c).onclick = () => {
+      if (!confirm("确定清空所有数据并恢复演示数据？")) return;
+      localStorage.removeItem(KEY); DB = load(); toast("已重置"); renderView("settings");
+    };
+  }
+
+  /* ---------- 云端同步 ---------- */
+  function normUrl(u) { u = (u || "").trim().replace(/\/+$/, ""); return u; }
+  async function savePwd() {
+    const url = normUrl(DB.sync.url); if (!url) return toast("请先填写服务器地址");
+    try {
+      const r = await fetch(url + "/api/auth", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pwd: $("#sync_pwd", $("#content")).value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+      DB.sync.pwd = $("#sync_pwd", $("#content")).value; save(); toast("密码已保存到服务器 🔐");
+    } catch (e) { toast("保存密码失败：" + e.message); }
+  }
+  async function pushDb(notify) {
+    const url = normUrl(DB.sync.url); if (!url || !DB.sync.token) return toast("请先填写服务器地址与令牌");
+    try {
+      const r = await fetch(url + "/api/db", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: DB.sync.token, pwd: DB.sync.pwd, db: DB, at: Date.now() }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || ("HTTP " + r.status));
+      DB.lastSync = fmt(today()) + " " + new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }); save();
+      if (notify) toast("已上传到云端 ☁️");
+    } catch (e) { if (notify) toast("上传失败：" + e.message); }
+  }
+  async function pullDb(notify) {
+    const url = normUrl(DB.sync.url); if (!url || !DB.sync.token) return toast("请先填写服务器地址与令牌");
+    try {
+      const r = await fetch(url + "/api/db?token=" + encodeURIComponent(DB.sync.token) + "&pwd=" + encodeURIComponent(DB.sync.pwd || ""));
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || ("HTTP " + r.status));
+      const data = await r.json();
+      if (data && data.db && data.db.classes) { DB = data.db; DB.lastSync = fmt(today()) + " " + new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }); save();
+        if (notify) toast("已从云端下载 ☁️"); renderView("dashboard");
+        $$(".nav-item").forEach((x) => x.classList.toggle("active", x.dataset.view === "dashboard"));
+      } else if (notify) toast("云端暂无数据");
+    } catch (e) { if (notify) toast("下载失败：" + e.message); }
+  }
+
+  /* ---------- 导入 / 导出 ---------- */
+  function exportData() {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `萌宠课堂_${C().name}_${fmt(today())}.json`; a.click(); URL.revokeObjectURL(a.href); toast("已导出");
+  }
+  function importData(file) {
+    if (!file) return; const reader = new FileReader();
+    reader.onload = () => { try {
+      const data = JSON.parse(reader.result);
+      if (!data.classes) throw new Error("格式不正确");
+      DB = data; save(); toast("导入成功"); renderView("dashboard");
+      $$(".nav-item").forEach((x) => x.classList.toggle("active", x.dataset.view === "dashboard"));
+    } catch (e) { toast("导入失败：" + e.message); } };
+    reader.readAsText(file);
+  }
+  $("#btnExport").onclick = exportData;
+  $("#btnImport").onclick = () => $("#fileImport").click();
+  $("#fileImport").onchange = (e) => importData(e.target.files[0]);
+
+  /* =====================================================================
+     学生自助打卡页（?stu= &cls=）
+     ===================================================================== */
+  function renderStudentCheckin(studentId) {
+    const st = findStudent(studentId); if (!st) { $("#content").innerHTML = `<div class="empty">未找到该学生，请确认二维码。</div>`; return; }
+    const c = $("#content");
+    let pickPet = C().pets[0]?.id || ""; let pickType = DUTY_TYPES[0];
+    const draw = () => {
+      c.innerHTML = `
+        <div class="report-wrap">
+          <div class="student-hero"><div class="big">${st.emoji || "🧒"}</div>
+            <h2 style="margin:6px 0">${esc(st.name)}，你好！</h2><p class="pet-meta">${esc(C().name)} · 今天也辛苦你照顾小家伙们 🐾</p></div>
+          <p style="text-align:center;color:var(--ink-soft)">① 选一只宠物</p>
+          <div class="student-pets">${C().pets.map((p) => `<div class="stu-pick ${p.id===pickPet?"sel":""}" data-pet="${p.id}">
+            <div class="e">${p.emoji}</div><div>${esc(p.name)}</div></div>`).join("") || `<div class="empty">老师还没添加宠物</div>`}</div>
+          <p style="text-align:center;color:var(--ink-soft)">② 选一项任务</p>
+          <div class="type-row">${DUTY_TYPES.map((t) => `<div class="type-chip ${t===pickType?"sel":""}" data-type="${t}">${t}</div>`).join("")}</div>
+          <div class="field"><label>备注（可选）</label><textarea class="textarea" id="s_note" placeholder="例如：加了萝卜、换了清水…"></textarea></div>
+          <button class="btn btn-primary btn-block" id="s_submit">✅ 提交打卡（+2 积分）</button>
+          <p class="pet-meta" style="text-align:center;margin-top:10px"><a href="${location.href.split("?")[0]}">← 返回老师后台</a></p>`;
+      $$(".stu-pick", c).forEach((b) => b.onclick = () => { pickPet = b.dataset.pet; draw(); });
+      $$(".type-chip", c).forEach((b) => b.onclick = () => { pickType = b.dataset.type; draw(); });
+      $("#s_submit", c).onclick = () => {
+        if (!pickPet) return toast("请先选宠物");
+        C().checkins.push({ id: uid(), studentId: st.id, petId: pickPet, type: pickType, date: fmt(today()), note: $("#s_note", c).value.trim() });
+        addPoints(st.id, 2); save();
+        c.innerHTML = `<div class="thanks"><div class="big">🎉</div><h2>打卡成功！</h2><p class="pet-meta">+2 积分已记入 ${esc(st.name)} 的成长账户</p>
+          <button class="btn btn-primary" id="again" style="margin-top:10px">再打卡一次</button>
+          <p class="pet-meta" style="margin-top:12px"><a href="${location.href.split("?")[0]}">← 返回老师后台</a></p></div>`;
+        $("#again", c).onclick = () => draw();
+      };
+    };
+    draw();
+  }
+
+  /* ---------- 启动 ---------- */
+  function showLogin(offlineOk) {
+    const sc = $("#loginScreen"); if (!sc) return;
+    sc.hidden = false;
+    $("#app").style.display = "none";
+    const ob = $("#btnOffline", sc); if (ob) ob.style.display = offlineOk ? "" : "none";
+    const serverInput = $("#loginServer", sc); if (DB.auth.server) serverInput.value = DB.auth.server;
+  }
+  function hideLogin() { const sc = $("#loginScreen"); if (sc) sc.hidden = true; $("#app").style.display = ""; }
+
+  function boot() {
+    if (studentMode) {
+      $("#app").classList.add("student-mode");
+      renderStudentCheckin(studentMode.studentId);
+      return;
+    }
+    // 已登录：校验 session 后进入
+    if (DB.auth.token && DB.auth.server) {
+      apiJSON("GET", normUrl(DB.auth.server) + "/api/me").then(async () => {
+        await pullAllClasses().catch(() => {}); hideLogin(); renderView("dashboard");
+      }).catch(() => { DB.auth.token = ""; save(); showLogin(true); });
+      return;
+    }
+    showLogin(true);
+  }
+
+  // 解析学生扫码进入 / 家长分享参数
+  const params = new URLSearchParams(location.search);
+  if (params.get("share")) {
+    renderParentView(params.get("share")); // 家长只读页，无需登录
+  } else {
+    if (params.get("stu")) {
+      const cls = params.get("cls");
+      if (cls && DB.classes[cls]) DB.current = cls;
+      const st = findStudent(params.get("stu"));
+      if (st) studentMode = { studentId: st.id };
+    }
+
+    // 登录屏交互
+    (() => {
+      const sc = $("#loginScreen"); if (!sc) return;
+      $("#btnLogin", sc).onclick = async () => {
+        const user = $("#loginUser", sc).value.trim(), pwd = $("#loginPwd", sc).value, server = $("#loginServer", sc).value.trim() || location.origin;
+        if (!user || !pwd) return toast("请填写用户名与密码");
+        try { await login(user, pwd, server); hideLogin(); toast("登录成功 🎉"); renderView("dashboard"); }
+        catch (e) { toast("登录失败：" + e.message); }
+      };
+      $("#btnSignup", sc).onclick = async () => {
+        const user = $("#loginUser", sc).value.trim(), pwd = $("#loginPwd", sc).value, server = $("#loginServer", sc).value.trim() || location.origin;
+        const org = prompt("机构名称：", "我的培训机构") || "我的培训机构";
+        if (!user || !pwd) return toast("请填写用户名与密码");
+        if (String(pwd).length < 4) return toast("密码至少 4 位");
+        try { await signup(user, pwd, org, server); hideLogin(); toast("机构已创建并登录 🎉"); renderView("dashboard"); }
+        catch (e) { toast("注册失败：" + e.message); }
+      };
+      $("#btnOffline", sc).onclick = () => { hideLogin(); renderView("dashboard"); };
+      const lp = $("#loginPwd", sc); if (lp) lp.onkeydown = (e) => { if (e.key === "Enter") $("#btnLogin", sc).click(); };
+    })();
+
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>
